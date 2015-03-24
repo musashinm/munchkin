@@ -127,7 +127,12 @@ $.fn.updateTable = function (datas) {
     $.each(datas, function (key, data) {
         var total = data.level + data.bonus;
         
-        html+= "<tr data-value=\"" + key + "\" data-target=\"#change_player\" data-toggle=\"modal\">";
+        html+= "<tr>";
+        html+= "<td>";
+        html+= "<a href=\"#\" title=\"Change Player Stats\" data-target=\"#change_player\" data-toggle=\"modal\" data-value=\"" + key + "\">";
+        html+= "<span class=\"glyphicon glyphicon-edit\" aria-hidden=\"true\"></span>";
+        html+= "</a>";
+        html+= "</td>";
         html+= "<td>" + data.name + "</td>";
         html+= "<td>" + data.gender + "</td>";
         html+= "<td class=\"text-right\">" + total + "</td>";
