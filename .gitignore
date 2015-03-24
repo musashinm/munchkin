@@ -1,0 +1,35 @@
+# ==============================
+# Project Files
+# ==============================
+
+application/config/config.php
+
+# ==============================
+# Operating System Files
+# ==============================
+
+# Windows
+
+ehthumbs.db
+
+Desktop.ini
+Thumbs.db
+
+$RECYCLE.BIN/
+
+*.cab
+*.msi
+*.msm
+*.msp
+
+# OS X
+
+.DS_Store
+
+# ==============================
+# IDE Files
+# ==============================
+
+# NetBeans
+
+nbproject/
