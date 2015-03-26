@@ -13,7 +13,7 @@ $(document).ready(function () {
         if (name.val() == '') {
             status = false;
             
-            name.parent('.form-group')
+            name.parents('.form-group')
                 .addClass('has-warning');
         }
         
@@ -34,14 +34,14 @@ $(document).ready(function () {
             name.val('');
             gender.val('Male');
             
-            name.parent('.form-group')
+            name.parents('.form-group')
                 .removeClass('has-warning');
         }
         
         return true;
     });
     
-    $('#change_player').on('shown.bs.modal', function (e) {
+    $('#change_player').on('show.bs.modal', function (e) {
         var element = $(e.relatedTarget);
         var player  = players[element.attr('data-value')];
         var key     = $('#change_player_key');
@@ -59,6 +59,24 @@ $(document).ready(function () {
         return true;
     });
     
+    $('.change-player-add').click(function () {
+        var element = $(this);
+        var target  = $('#change_player_' + element.attr('data-value'));
+        
+        target.val(parseInt(target.val()) + 1);
+        
+        return true;
+    });
+    
+    $('.change-player-remove').click(function () {
+        var element = $(this);
+        var target  = $('#change_player_' + element.attr('data-value'));
+        
+        target.val(parseInt(target.val()) - 1);
+        
+        return true;
+    });
+    
     $('#change_player_save').click(function () {
         var modal  = $('#change_player');
         var key    = $('#change_player_key');
@@ -66,26 +84,37 @@ $(document).ready(function () {
         var gender = $('#change_player_gender');
         var level  = $('#change_player_level');
         var bonus  = $('#change_player_bonus');
+        var game   = {
+            modal   : $('#end_game'),
+            message : $('#end_game_message')
+        };
+        var over   = {};
         var status = true;
+        var html   = "";
         
         if (name.val() == '') {
             status = false;
             
-            name.parent('.form-group')
+            name.parents('.form-group')
                 .addClass('has-warning');
         }
         
         if (level.val() == '') {
             status = false;
             
-            level.parent('.form-group')
+            level.parents('.form-group')
+                .addClass('has-warning');
+        } else if (parseInt(level.val()) < 1) {
+            status = false;
+            
+            level.parents('.form-group')
                 .addClass('has-warning');
         }
         
         if (bonus.val() == '') {
             status = false;
             
-            bonus.parent('.form-group')
+            bonus.parents('.form-group')
                 .addClass('has-warning');
         }
         
@@ -101,18 +130,39 @@ $(document).ready(function () {
             
             modal.modal('hide');
             
+            over = {
+                level  : parseInt(level.val()),
+                player : name.val()
+            };
+            
+            key.val('');
             name.val('');
             gender.val('Male');
             level.val('');
             bonus.val('');
             
-            name.parent('.form-group')
+            name.parents('.form-group')
                 .removeClass('has-warning');
-            level.parent('.form-group')
+            level.parents('.form-group')
                 .removeClass('has-warning');
-            bonus.parent('.form-group')
+            bonus.parents('.form-group')
                 .removeClass('has-warning');
+            
+            if (over.level >= 10) {
+                html+= "<h3 class=\"text-center\">Congratulations</h3>";
+                html+= "<h1 class=\"text-center\">" + over.player + "</h1>";
+                html+= "<h2 class=\"text-center\">You Win</h2>";
+                
+                game.message.html(html);
+                game.modal.modal('show');
+            }
         }
+        
+        return true;
+    });
+    
+    $('#end_game').on('hidden.bs.modal', function (e) {
+        location.reload();
         
         return true;
     });
@@ -125,16 +175,23 @@ $.fn.updateTable = function (datas) {
     var html    = "";
     
     $.each(datas, function (key, data) {
+        var icon  = {
+            gender : 'mars'
+        };
         var total = data.level + data.bonus;
+        
+        if (data.gender == 'Female') {
+            icon.gender = 'venus';
+        }
         
         html+= "<tr>";
         html+= "<td>";
-        html+= "<a href=\"#\" title=\"Change Player Stats\" data-target=\"#change_player\" data-toggle=\"modal\" data-value=\"" + key + "\">";
+        html+= "<a href=\"#\" title=\"Change Player Stats\"class=\"btn btn-primary btn-xs\" data-target=\"#change_player\" data-toggle=\"modal\" data-value=\"" + key + "\">";
         html+= "<span class=\"glyphicon glyphicon-edit\" aria-hidden=\"true\"></span>";
         html+= "</a>";
         html+= "</td>";
         html+= "<td>" + data.name + "</td>";
-        html+= "<td>" + data.gender + "</td>";
+        html+= "<td><i class=\"fa fa-" + icon.gender + "\"></i></td>";
         html+= "<td class=\"text-right\">" + total + "</td>";
         html+= "</tr>";
         
