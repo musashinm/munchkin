@@ -4,6 +4,14 @@ $(document).ready(function () {
     
     var table = $('#game_progress > tbody');
     
+    $('#add_player').on('shown.bs.modal', function (e) {
+        var name = $('#add_player_name');
+        
+        name.focus();
+        
+        return true;
+    });
+    
     $('#add_player_save').click(function () {
         var modal  = $('#add_player');
         var name   = $('#add_player_name');
@@ -185,7 +193,7 @@ $.fn.updateTable = function (datas) {
         }
         
         html+= "<tr>";
-        html+= "<td>";
+        html+= "<td nowrap=\"nowrap\" class=\"text-center\">";
         html+= "<a href=\"#\" title=\"Change Player Stats\"class=\"btn btn-primary btn-xs\" data-target=\"#change_player\" data-toggle=\"modal\" data-value=\"" + key + "\">";
         html+= "<span class=\"glyphicon glyphicon-edit\" aria-hidden=\"true\"></span>";
         html+= "</a>";
