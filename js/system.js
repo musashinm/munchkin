@@ -1,8 +1,30 @@
 $(document).ready(function () {
     var index   = 0;
     var players = Array();
+    var limit   = 10;
     
     var table = $('#game_progress > tbody');
+    
+    $('#config_game').on('show.bs.modal', function (e) {
+        var target = $('#config_game_target');
+        
+        target.val(limit);
+        
+        return true;
+    });
+    
+    $('#config_game_save').click(function () {
+        var modal  = $('#config_game');
+        var target = $('#config_game_target');
+        
+        limit = parseInt(target.val());
+        
+        modal.modal('hide');
+        
+        target.val(10);
+        
+        return true;
+    });
     
     $('#add_player').on('shown.bs.modal', function (e) {
         var name = $('#add_player_name');
@@ -156,7 +178,7 @@ $(document).ready(function () {
             bonus.parents('.form-group')
                 .removeClass('has-warning');
             
-            if (over.level >= 10) {
+            if (over.level >= limit) {
                 html+= "<h3 class=\"text-center\">Congratulations</h3>";
                 html+= "<h1 class=\"text-center\">" + over.player + "</h1>";
                 html+= "<h2 class=\"text-center\">You Win</h2>";
@@ -195,11 +217,12 @@ $.fn.updateTable = function (datas) {
         html+= "<tr>";
         html+= "<td nowrap=\"nowrap\" class=\"text-center\">";
         html+= "<a href=\"#\" title=\"Change Player Stats\"class=\"btn btn-primary btn-xs\" data-target=\"#change_player\" data-toggle=\"modal\" data-value=\"" + key + "\">";
-        html+= "<span class=\"glyphicon glyphicon-edit\" aria-hidden=\"true\"></span>";
+        html+= "<span class=\"glyphicon glyphicon-pencil\" aria-hidden=\"true\"></span>";
         html+= "</a>";
         html+= "</td>";
         html+= "<td>" + data.name + "</td>";
-        html+= "<td><i class=\"fa fa-" + icon.gender + "\"></i></td>";
+        html+= "<td class=\"text-center\"><i class=\"fa fa-" + icon.gender + "\"></i></td>";
+        html+= "<td class=\"text-right\">" + data.level + "</td>";
         html+= "<td class=\"text-right\">" + total + "</td>";
         html+= "</tr>";
         
