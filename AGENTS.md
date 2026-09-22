@@ -32,8 +32,9 @@ The original 2015 jQuery implementation is preserved at the `v1-jquery` git tag.
 
 ## Persistence
 
-Not built yet. This section is the contract for the feature phase, which will add `@vueuse/core`
-and use its `useLocalStorage`.
+`src/composables/useGame.ts` holds the game state in `@vueuse/core`'s `useLocalStorage`, with a
+custom serializer whose `read` runs `parseStoredState` (`src/game/normalize.ts`). That one read path
+covers first load, bad JSON, hand edits and other tabs' `storage` events.
 
 - Key: `munchkin:v1`.
 - Shape: `{ version: 1, winLevel: 10 | 20, players: { id: string, name: string, gender: 'M' | 'F',
@@ -50,6 +51,8 @@ Palette tokens live in `src/style.css` under `@theme`: parchment `#F7E8C4` (back
 `#FFFBF0`, leather/ink `#2B1A0F`, gold `#D9A94E` with gold-deep `#B8873A` and gold-muted
 `#8A6A3A`, mustard `#C9922E` for the primary action, win-red `#C0392B` reserved for the
 win-adjacent state only, bonus-positive `#4A6A2E`, bonus-negative `#A5342B`, disclaimer `#A38A5C`.
+Mockup-derived tokens: row-border `#E3CFA0`, add-hover `#FBF3DE`, chip `#3A2410` with chip-label
+`#C9AD7E`, ring-track `#F2E4C4` and ring-track-win `#FBE1DE`.
 
 Cinzel 700 (Google Fonts) is used only for the "Munchkin" wordmark and the 404 page's "404."
 Everything else uses the system sans stack: `ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
