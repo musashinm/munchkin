@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap">
+    <title>Page not found · Munchkin Tracker</title>
+    <style>
+      body { margin: 0; min-height: 100vh; box-sizing: border-box; padding: 0 32px; background: #F7E8C4;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+      .door { width: 140px; height: 140px; border-radius: 30px; background: #2B1A0F;
+        display: flex; align-items: center; justify-content: center; }
+      .door svg { width: 86px; height: 86px; }
+      h1 { margin: 8px 0 0; font-family: 'Cinzel', Georgia, serif; font-size: 72px; font-weight: 700;
+        color: #C0392B; text-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+      .lead { margin: 4px 0 0; font-size: 22px; font-weight: 700; color: #2B1A0F; text-align: center; }
+      .sub { margin: 0; font-size: 15px; color: #8A6A3A; text-align: center; }
+      .back { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+        background: #C9922E; color: #2B1A0F; text-decoration: none; border-radius: 8px; font-size: 15px;
+        font-weight: 700; transition: background 0.15s ease; }
+      .back:hover { background: #B8873A; }
+      .disclaimer { margin-top: 36px; font-size: 11px; color: #A38A5C; text-align: center; }
+      @media (max-width: 480px) {
+        body { gap: 12px; }
+        .door { width: 96px; height: 96px; border-radius: 22px; }
+        .door svg { width: 58px; height: 58px; }
+        h1 { font-size: 48px; }
+        .lead { font-size: 18px; }
+        .sub { font-size: 13px; }
+        .back { margin-top: 16px; padding: 11px 24px; font-size: 14px; }
+        .disclaimer { margin-top: 28px; font-size: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="door" aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <path d="M10 27 L10 12 Q10 6 16 6 Q22 6 22 12 L22 27 Z" fill="#D9A94E"/>
+        <circle cx="19" cy="18" r="1.3" fill="#2B1A0F"/>
+      </svg>
+    </div>
+    <h1>404</h1>
+    <p class="lead">You kicked open the wrong door.</p>
+    <p class="sub">Nothing here but Bad Stuff.</p>
+    <a class="back" href="/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B1A0F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      Back to the tracker
+    </a>
+    <div class="disclaimer">Unofficial fan project. Not affiliated with Steve Jackson Games or Galápagos Jogos.</div>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+---
+name: deploy-check
+description: Use when about to push commits or open an MR for the munchkin tracker, to run pre-push verification before it goes out, and again after a deploy lands to smoke-test the live site.
+disable-model-invocation: true
+---
+
+# Deploy Check
+
+## Overview
+
+Pre-push checklist for this repo, plus the two checks that can only run after the deploy. It covers mechanical verification only. Judging code quality or design is Codex's job (every review runs on Codex, never a Claude subagent, per this user's global rule).
+
+## Checklist
+
+1. On a feature branch, not `master` (master is protected and rejects direct pushes).
+2. Working tree clean (`git status`), no stray uncommitted files.
+3. `npm run ci:lint` passes (`oxlint . && eslint .`). This is the non-mutating check, the same one `.gitlab-ci.yml` runs. Do not use `npm run lint` here: it runs oxlint and eslint with `--fix` and rewrites files.
+4. `npm run type-check` passes (`vue-tsc --build`).
+5. No test suite exists in this phase: there is no `test` script in `package.json`. Skip this step, don't invent one.
+6. `npm run build`, then `npx wrangler deploy --dry-run`. This is an assets-only Worker with no `main` script and no `@cloudflare/vite-plugin`, so the dry-run reads `wrangler.jsonc` directly and takes its assets from `./dist`. Build first so `dist` exists and is current.
+
+Every command above except the git ones can also run in the optional dev container, by prefixing `docker compose run --rm web`, for example `docker compose run --rm web npm run ci:lint`. Git commands stay on the host: the image has no `git`.
+
+## After the deploy
+
+Cloudflare Workers Builds deploys on every push to `master`, so the live site is the first place to confirm a deploy landed. Once the deploy finishes, smoke-test the site:
+
+```sh
+curl -fsS -o /dev/null -w '%{http_code}\n' https://munchkin.kleberkihara.com.br/
+```
+
+Expect `200`.
+
+```sh
+curl -sS -w '\n%{http_code}\n' https://munchkin.kleberkihara.com.br/nope
+```
+
+Expect status `404`, with a body containing `wrong door`. That text comes from `public/404.html` ("You kicked open the wrong door."), served through `not_found_handling: "404-page"`. Do not add `-f` to this second check: with `-f`, curl exits non-zero on any 4xx response, so the expected 404 would look like a failure. A 404 with an empty body means `not_found_handling` isn't taking effect and needs investigating.
+
+## When NOT to Use
+
+Not a substitute for the Codex review pass before merge. This only confirms the build is mechanically sound, not that the change is correct or well designed.

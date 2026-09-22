@@ -1,0 +1,115 @@
+# Agent rules: Munchkin Tracker
+
+## Stack
+
+Vue 3.5 (`<script setup>`, TypeScript ~6.0) + Tailwind CSS v4 (CSS-first `@theme`,
+`@tailwindcss/vite`) + Cloudflare Workers with static assets: an assets-only Worker, no `main`
+script, no `@cloudflare/vite-plugin`. Vite 8 builds to `./dist`; Wrangler 4 serves it. No Vue
+Router, no Pinia, no test framework, a deliberate choice for a single-page, single-sitting tool
+with no routes and no server state. Node 24 (`engines`: `^22.18.0 || >=24.12.0`).
+
+`npm run lint` runs oxlint then ESLint, both with `--fix`, so it mutates files. `npm run ci:lint`
+(`oxlint . && eslint .`) is the non-mutating check, and it's what `.gitlab-ci.yml` runs. Use
+`ci:lint` to check without touching files, `lint` to fix what it finds.
+
+## Game rules
+
+A player wins when their `level`, not `level + bonus`, reaches the win level, default 10. Bonus
+never counts toward the win check, in either direction. The total shown per player is
+`level + bonus`. This matches the real Munchkin rules: the official FAQ says you can only reach
+level 10 by killing a monster, and nothing else can push you over the top once you're at level 9
+(munchkin.game/gameplay/faq/).
+
+On a win, the modal offers two choices: Rematch, which keeps the current players and resets each
+one's level to 1 and bonus to 0, and New game, which clears all players.
+
+The original 2015 jQuery implementation is preserved at the `v1-jquery` git tag. Read it with
+`git show v1-jquery:js/system.js`.
+
+## Persistence
+
+Not built yet. This section is the contract for the feature phase, which will add `@vueuse/core`
+and use its `useLocalStorage`.
+
+- Key: `munchkin:v1`.
+- Shape: `{ version: 1, winLevel: number, players: { id: string, name: string, gender: string,
+level: number, bonus: number }[] }`.
+- localStorage is user-editable (devtools, hand edits), so values read back from it aren't
+  trustworthy as-is: normalize and clamp on read (level and bonus as numbers within sane bounds,
+  name and gender as strings).
+- A shape change means bumping the version in both the key and the stored `version` field, not
+  reusing `munchkin:v1` for an incompatible shape.
+
+## Design
+
+Palette tokens live in `src/style.css` under `@theme`: parchment `#F7E8C4` (background), card
+`#FFFBF0`, leather/ink `#2B1A0F`, gold `#D9A94E` with gold-deep `#B8873A` and gold-muted
+`#8A6A3A`, mustard `#C9922E` for the primary action, win-red `#C0392B` reserved for the
+win-adjacent state only, bonus-positive `#4A6A2E`, bonus-negative `#A5342B`, disclaimer `#A38A5C`.
+
+Cinzel 700 (Google Fonts) is used only for the "Munchkin" wordmark and the 404 page's "404."
+Everything else uses the system sans stack: `ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+sans-serif`.
+
+No official Munchkin logo or artwork anywhere; the wordmark is typographic text only. The
+disclaimer, shown on the page, is verbatim: "Unofficial fan project. Not affiliated with Steve
+Jackson Games or Galápagos Jogos."
+
+## The 404 page
+
+`public/404.html` is standalone: its own `<head>`, inline CSS, its own Google Fonts link. It sits
+outside the Vue build, so it can't reach `src/style.css` or Tailwind tokens, and hardcodes the
+same hex values by hand instead. A theme change has to be made in both places.
+
+`wrangler.jsonc` sets `not_found_handling: "404-page"`, which is what makes the assets layer
+return this page with a real 404 status instead of an empty body. The page carries
+`<meta name="robots" content="noindex">`.
+
+## Docker
+
+Optional and additive. The native path, `npm install && npm run dev`, stays the default and
+doesn't depend on Docker. `docker compose up` builds the dev image and
+starts it; run one-off commands with `docker compose run --rm web <command>`, e.g.
+`docker compose run --rm web npm run ci:lint`. Git commands stay on the host: the image has no
+`git`.
+
+The base image must be glibc (`node:24-bookworm-slim`), never Alpine: workerd, pulled in by
+Wrangler, ships no musl build.
+
+`node:24-bookworm-slim` has no system CA store (`/etc/ssl/certs` does not exist), and this Dockerfile
+does not install `ca-certificates` to fix it. Two reasons that's fine here: `npm ci` uses Node's
+own bundled CA trust store, not the system one, and this is a dev-only image (Cloudflare Workers
+Builds does the production build and deploy), so this assets-only Worker never makes an outbound
+HTTPS call through workerd at runtime. Verified: in this container, `npm ci`, `npm run build`,
+`npx wrangler deploy --dry-run`, and curl checks against Vite on 5173 and `wrangler dev` on 8787
+all passed with no CA store present.
+
+`docker compose down` only stops containers started by `docker compose up`. A container started
+with `docker compose run` keeps running after `down` and has to be stopped by name.
+
+## Observability
+
+`wrangler.jsonc` has `observability.logs` and `observability.traces` both enabled. This is an
+assets-only Worker with no `main` script, so ordinary asset requests and 404-page fallbacks are
+served without running any Worker code, meaning Workers Logs and Traces will stay empty for normal
+site traffic. That is expected. Traffic numbers come from Cloudflare Web Analytics (automatic
+setup).
+
+The site has not been deployed yet, so none of this has been checked against real traffic.
+Confirming the empty-logs behavior and the Web Analytics setup is PENDING until after the first
+deploy.
+
+## Git workflow and CI/CD
+
+`master` is protected. Work happens on a feature branch, merged through an MR that requires a
+green pipeline.
+
+`.gitlab-ci.yml` covers verification only: `npm run ci:lint` and `npm run type-check`, on
+`node:24-alpine`. It never builds or deploys; Alpine is fine here because neither job execs
+workerd.
+
+Cloudflare Workers Builds builds and deploys on every push to `master`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
+to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
+dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
+(`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in `wrangler.jsonc`, with
+`workers_dev: false` so no `*.workers.dev` fallback is exposed.
