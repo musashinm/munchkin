@@ -5,12 +5,16 @@
 Vue 3.5 (`<script setup>`, TypeScript ~6.0) + Tailwind CSS v4 (CSS-first `@theme`,
 `@tailwindcss/vite`) + Cloudflare Workers with static assets: an assets-only Worker, no `main`
 script, no `@cloudflare/vite-plugin`. Vite 8 builds to `./dist`; Wrangler 4 serves it. No Vue
-Router, no Pinia, no test framework, a deliberate choice for a single-page, single-sitting tool
-with no routes and no server state. Node 24 (`engines`: `^22.18.0 || >=24.12.0`).
+Router, no Pinia, a deliberate choice for a single-page, single-sitting tool with no routes and no
+server state. Node 24 (`engines`: `^22.18.0 || >=24.12.0`).
+
+Vitest (`npm test`) covers the pure game logic in `src/game/` only. There are no component tests.
+`tsconfig.vitest.json` makes `npm run type-check` type-check the test files too.
 
 `npm run lint` runs oxlint then ESLint, both with `--fix`, so it mutates files. `npm run ci:lint`
-(`oxlint . && eslint .`) is the non-mutating check, and it's what `.gitlab-ci.yml` runs. Use
-`ci:lint` to check without touching files, `lint` to fix what it finds.
+(`oxlint . && eslint .`) is the non-mutating check, and it's what `.gitlab-ci.yml` runs, alongside
+`type-check` and `test`. Use `ci:lint` to check without touching files, `lint` to fix what it
+finds.
 
 ## Game rules
 
@@ -32,11 +36,11 @@ Not built yet. This section is the contract for the feature phase, which will ad
 and use its `useLocalStorage`.
 
 - Key: `munchkin:v1`.
-- Shape: `{ version: 1, winLevel: number, players: { id: string, name: string, gender: string,
+- Shape: `{ version: 1, winLevel: 10 | 20, players: { id: string, name: string, gender: 'M' | 'F',
 level: number, bonus: number }[] }`.
 - localStorage is user-editable (devtools, hand edits), so values read back from it aren't
-  trustworthy as-is: normalize and clamp on read (level and bonus as numbers within sane bounds,
-  name and gender as strings).
+  trustworthy as-is: normalize and clamp on read (level 1…winLevel, bonus -99…99, name trimmed
+  and non-empty, gender M or F; `src/game/normalize.ts` does this).
 - A shape change means bumping the version in both the key and the stored `version` field, not
   reusing `munchkin:v1` for an incompatible shape.
 
@@ -111,9 +115,9 @@ it. No Worker code or repo file is involved. Confirmed the same day: a Web Analy
 `master` is protected. Work happens on a feature branch, merged through an MR that requires a
 green pipeline.
 
-`.gitlab-ci.yml` covers verification only: `npm run ci:lint` and `npm run type-check`, on
-`node:24-alpine`. It never builds or deploys; Alpine is fine here because neither job execs
-workerd.
+`.gitlab-ci.yml` covers verification only: `npm run ci:lint`, `npm run type-check` and `npm test`,
+on `node:24-alpine`. It never builds or deploys; Alpine is fine here because none of the jobs
+execs workerd.
 
 Cloudflare Workers Builds builds and deploys on every push to `master`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
 to other branches get preview builds is a separate Workers Builds setting in the Cloudflare

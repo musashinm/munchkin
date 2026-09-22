@@ -1,6 +1,5 @@
-# Verification only: linters and TypeScript checks. Cloudflare's native Git
+# Verification only: linters, TypeScript checks and unit tests. Cloudflare's native Git
 # integration handles build/deploy — nothing here does that.
-# A test job lands once a test suite exists.
 
 image: node:24-alpine
 
@@ -30,3 +29,10 @@ type-check:
     <<: *node_cache
   script:
     - npm run type-check
+
+test:
+  stage: verify
+  cache:
+    <<: *node_cache
+  script:
+    - npm test

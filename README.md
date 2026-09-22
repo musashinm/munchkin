@@ -4,8 +4,8 @@ A players' score tracker for the board game Munchkin, rebuilt from a 2015 jQuery
 version that lost all progress if the tab was refreshed. Rewritten in Vue 3, TypeScript, and
 Tailwind CSS, with game state saved to the browser via localStorage.
 
-Status: the code so far is the scaffold only. The tracker UI and the localStorage persistence come in
-the next phase.
+Status: the game logic is written and unit-tested (`src/game/`). The tracker UI and the localStorage
+persistence come next.
 
 ## Run it
 
@@ -29,6 +29,7 @@ docker compose up
 - `npm run build-only`: build without the type-check.
 - `npm run preview`: preview the built `./dist` locally.
 - `npm run type-check`: `vue-tsc --build`.
+- `npm test`: run the Vitest unit tests for the game logic once.
 - `npm run lint`: oxlint then ESLint, both with `--fix`. Mutates files.
 - `npm run ci:lint`: oxlint then ESLint, no `--fix`. The non-mutating check; this is what CI runs.
 - `npm run format`: `prettier --write` on `src/`.
@@ -36,9 +37,9 @@ docker compose up
 ## Deploy
 
 Cloudflare Workers Builds builds and deploys on every push to `master`. There's no manual deploy
-step and no separate deploy job in GitLab CI, which only runs lint and type-check. Preview URLs
-are off in `wrangler.jsonc`; preview builds for other branches are a separate dashboard setting
-and stay off.
+step and no separate deploy job in GitLab CI, which only runs lint, type-check and the unit tests.
+Preview URLs are off in `wrangler.jsonc`; preview builds for other branches are a separate
+dashboard setting and stay off.
 
 ## Disclaimer
 
