@@ -103,8 +103,8 @@ must-revalidate`, with no `no-transform`.
 Traffic numbers come from Cloudflare Web Analytics. The zone-level site for `kleberkihara.com.br`
 has automatic setup and covers this hostname too: HTML served to a browser User-Agent includes the
 `cloudflareinsights.com/beacon.min.js` script, which the edge injects. Plain `curl` doesn't get
-it. No Worker code or repo file is involved. Whether the dashboard actually reports this
-hostname's traffic is still PENDING.
+it. No Worker code or repo file is involved. Confirmed the same day: a Web Analytics GraphQL query
+(`rumPageloadEventsAdaptiveGroups`, last 24 hours) listed 10 page loads for this hostname.
 
 ## Git workflow and CI/CD
 
