@@ -12,6 +12,12 @@
   --color-bonus-pos: #4a6a2e;
   --color-bonus-neg: #a5342b;
   --color-disclaimer: #a38a5c;
+  --color-row-border: #e3cfa0;
+  --color-add-hover: #fbf3de;
+  --color-chip: #3a2410;
+  --color-chip-label: #c9ad7e;
+  --color-ring-track: #f2e4c4;
+  --color-ring-track-win: #fbe1de;
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Cinzel', Georgia, serif;
