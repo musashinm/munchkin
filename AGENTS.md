@@ -44,8 +44,10 @@ covers first load, bad JSON, hand edits and other tabs' `storage` events.
 - Shape: `{ version: 1, winLevel: 10 | 20, players: { id: string, name: string, gender: 'M' | 'F',
 level: number, bonus: number }[] }`.
 - localStorage is user-editable (devtools, hand edits), so values read back from it aren't
-  trustworthy as-is: normalize and clamp on read (level 1…winLevel, bonus -99…99, name trimmed
-  and non-empty, gender M or F; `src/game/normalize.ts` does this).
+  trustworthy as-is: normalize and clamp on read (level 1…winLevel, bonus -99…99, name trimmed,
+  cut to 40 characters and non-empty, gender M or F; `src/game/normalize.ts` does this). A player
+  whose `id` is missing, empty or already used by an earlier player gets a fresh one, so ids stay
+  unique.
 - A shape change means bumping the version in both the key and the stored `version` field, not
   reusing `munchkin:v1` for an incompatible shape.
 
@@ -54,7 +56,7 @@ level: number, bonus: number }[] }`.
 Palette tokens live in `src/style.css` under `@theme`: parchment `#F7E8C4` (background), card
 `#FFFBF0`, leather/ink `#2B1A0F`, gold `#D9A94E` with gold-deep `#B8873A` and gold-muted
 `#8A6A3A`, mustard `#C9922E` for the primary action, win-red `#C0392B` reserved for the
-win-adjacent state only, bonus-positive `#4A6A2E`, bonus-negative `#A5342B`, disclaimer `#A38A5C`.
+win-adjacent and win states, bonus-positive `#4A6A2E`, bonus-negative `#A5342B`, disclaimer `#A38A5C`.
 Mockup-derived tokens: row-border `#E3CFA0`, add-hover `#FBF3DE`, chip `#3A2410` with chip-label
 `#C9AD7E`, ring-track `#F2E4C4` and ring-track-win `#FBE1DE`.
 
