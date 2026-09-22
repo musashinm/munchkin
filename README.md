@@ -4,8 +4,8 @@ A players' score tracker for the board game Munchkin, rebuilt from a 2015 jQuery
 version that lost all progress if the tab was refreshed. Rewritten in Vue 3, TypeScript, and
 Tailwind CSS, with game state saved to the browser via localStorage.
 
-Status: the game logic is written and unit-tested (`src/game/`). The tracker UI and the localStorage
-persistence come next.
+Add players, track level and bonus, and get a win screen at level 10, or 20 for an Epic game. A
+refresh or a closed tab doesn't lose the game.
 
 ## Run it
 

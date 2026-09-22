@@ -25,7 +25,11 @@ level 10 by killing a monster, and nothing else can push you over the top once y
 (munchkin.game/gameplay/faq/).
 
 On a win, the modal offers two choices: Rematch, which keeps the current players and resets each
-one's level to 1 and bonus to 0, and New game, which clears all players.
+one's level to 1 and bonus to 0, and New game, which clears all players. The win dialog is open
+whenever the state has a winner, so a reload or another tab's update opens it too. Esc or a
+backdrop click dismisses it for that winner until the winner changes or the page reloads, so a
+mis-tap can be undone with the level stepper. Win level is 10 or 20; 10 can't be picked while any
+player is above level 9.
 
 The original 2015 jQuery implementation is preserved at the `v1-jquery` git tag. Read it with
 `git show v1-jquery:js/system.js`.
