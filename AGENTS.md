@@ -91,13 +91,20 @@ with `docker compose run` keeps running after `down` and has to be stopped by na
 
 `wrangler.jsonc` has `observability.logs` and `observability.traces` both enabled. This is an
 assets-only Worker with no `main` script, so ordinary asset requests and 404-page fallbacks are
-served without running any Worker code, meaning Workers Logs and Traces will stay empty for normal
-site traffic. That is expected. Traffic numbers come from Cloudflare Web Analytics (automatic
-setup).
+served without running any Worker code, meaning Workers Logs and Traces stay empty for normal site
+traffic. That is expected.
 
-The site has not been deployed yet, so none of this has been checked against real traffic.
-Confirming the empty-logs behavior and the Web Analytics setup is PENDING until after the first
-deploy.
+Checked after the first deploy, on 2026-09-22: `/` returns 200 and `/nope` returns 404. A Workers
+Observability query for service `munchkin` over the previous 7 days returned 0 events, even though
+requests hit the site in that window. The same query for the `kleberkihara` Worker returned
+events, so the query itself works. Responses send `Cache-Control: public, max-age=0,
+must-revalidate`, with no `no-transform`.
+
+Traffic numbers come from Cloudflare Web Analytics. The zone-level site for `kleberkihara.com.br`
+has automatic setup and covers this hostname too: HTML served to a browser User-Agent includes the
+`cloudflareinsights.com/beacon.min.js` script, which the edge injects. Plain `curl` doesn't get
+it. No Worker code or repo file is involved. Whether the dashboard actually reports this
+hostname's traffic is still PENDING.
 
 ## Git workflow and CI/CD
 
@@ -113,3 +120,9 @@ to other branches get preview builds is a separate Workers Builds setting in the
 dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
 (`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in `wrangler.jsonc`, with
 `workers_dev: false` so no `*.workers.dev` fallback is exposed.
+
+The zone also has dashboard routes `kleberkihara.com.br/*` and `*.kleberkihara.com.br/*` pointing
+at the portfolio Worker. After the first deploy the wildcard route caught this hostname ahead of
+the Custom Domain, so the site served the portfolio. The fix is a dashboard zone route,
+`munchkin.kleberkihara.com.br/*` with Worker set to None. It lives in the dashboard, not in
+`wrangler.jsonc`. Keep it: removing it puts the portfolio back on this hostname.
