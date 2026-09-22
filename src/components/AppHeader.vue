@@ -1,5 +1,6 @@
 <script setup lang="ts">
 defineProps<{ winLevel: number }>()
+const emit = defineEmits<{ addPlayer: [] }>()
 </script>
 
 <template>
@@ -22,6 +23,24 @@ defineProps<{ winLevel: number }>()
           </span>
           <span class="text-[13px] font-bold text-parchment sm:text-[15px]">{{ winLevel }}</span>
         </span>
+        <button
+          type="button"
+          class="hidden cursor-pointer items-center gap-2 rounded-lg bg-mustard px-5.5 py-2.75 text-[15px] font-bold text-ink transition hover:bg-gold-deep sm:flex"
+          @click="emit('addPlayer')"
+        >
+          <svg
+            class="size-4"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M8 2v12M2 8h12" />
+          </svg>
+          Add player
+        </button>
       </div>
     </div>
   </header>
