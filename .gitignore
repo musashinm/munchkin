@@ -1,35 +1,39 @@
-# ==============================
-# Project Files
-# ==============================
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-application/config/config.php
-
-# ==============================
-# Operating System Files
-# ==============================
-
-# Windows
-
-ehthumbs.db
-
-Desktop.ini
-Thumbs.db
-
-$RECYCLE.BIN/
-
-*.cab
-*.msi
-*.msm
-*.msp
-
-# OS X
-
+node_modules
 .DS_Store
+dist
+dist-ssr
+coverage
+*.local
 
-# ==============================
-# IDE Files
-# ==============================
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# NetBeans
+*.tsbuildinfo
 
-nbproject/
+.eslintcache
+
+# Vitest
+__screenshots__/
+
+# Vite
+*.timestamp-*-*.mjs
+
+# Wrangler / Cloudflare
+.wrangler
+.dev.vars
