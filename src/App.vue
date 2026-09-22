@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import AddPlayerDialog from './components/AddPlayerDialog.vue'
 import AppHeader from './components/AppHeader.vue'
 import EditPlayerDialog from './components/EditPlayerDialog.vue'
+import NewGameDialog from './components/NewGameDialog.vue'
 import PlayerList from './components/PlayerList.vue'
+import WinDialog from './components/WinDialog.vue'
+import WinLevelDialog from './components/WinLevelDialog.vue'
 import { useGame } from './composables/useGame'
 
 const {
   players,
   winLevel,
+  winner,
+  isWinDialogOpen,
+  dismissWinner,
+  canSelectWinLevel,
+  setWinLevel,
+  rematch,
+  startNewGame,
   addPlayer,
   renamePlayer,
   setPlayerGender,
@@ -44,11 +54,30 @@ function removeEditedPlayer(playerId: string) {
   removePlayer(playerId)
   closePlayerEditor()
 }
+
+type HeaderDialog = 'winLevel' | 'newGame'
+const openHeaderDialog = ref<HeaderDialog | null>(null)
+
+function closeHeaderDialog() {
+  openHeaderDialog.value = null
+}
+
+// A win takes over the screen: close whatever else is open so dialogs don't stack.
+watch(isWinDialogOpen, (isOpen) => {
+  if (!isOpen) return
+  closePlayerEditor()
+  closeHeaderDialog()
+})
 </script>
 
 <template>
   <div class="flex min-h-screen flex-col pb-24 sm:pb-0">
-    <AppHeader :win-level="winLevel" @add-player="openAddPlayer" />
+    <AppHeader
+      :win-level="winLevel"
+      @add-player="openAddPlayer"
+      @open-win-level="openHeaderDialog = 'winLevel'"
+      @new-game="openHeaderDialog = 'newGame'"
+    />
     <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-12 sm:py-7">
       <PlayerList
         :players="players"
@@ -95,6 +124,26 @@ function removeEditedPlayer(playerId: string) {
       @change-bonus="changeBonus"
       @remove="removeEditedPlayer"
       @close="closePlayerEditor"
+    />
+    <WinLevelDialog
+      v-if="openHeaderDialog === 'winLevel'"
+      :win-level="winLevel"
+      :can-select-win-level="canSelectWinLevel"
+      @select="setWinLevel"
+      @close="closeHeaderDialog"
+    />
+    <NewGameDialog
+      v-if="openHeaderDialog === 'newGame'"
+      @confirm="startNewGame"
+      @close="closeHeaderDialog"
+    />
+    <WinDialog
+      v-if="isWinDialogOpen && winner"
+      :winner="winner"
+      :win-level="winLevel"
+      @rematch="rematch"
+      @new-game="startNewGame"
+      @close="dismissWinner"
     />
   </div>
 </template>

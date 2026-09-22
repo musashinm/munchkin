@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 
 import { parseStoredState } from '@/game/normalize'
@@ -19,11 +19,30 @@ const players = computed(() => gameState.value.players)
 const winLevel = computed(() => gameState.value.winLevel)
 const winner = computed(() => rules.findWinner(gameState.value))
 
+// The win dialog is derived from state, so a reload, a hand edit or another tab's update that
+// produces a winner opens it. Dismissing it (Esc, backdrop) is remembered in memory for that
+// winner only, and forgotten as soon as the winner changes or disappears.
+const dismissedWinnerId = ref<string>()
+
+watch(
+  () => winner.value?.id,
+  (winnerId) => {
+    if (winnerId !== dismissedWinnerId.value) dismissedWinnerId.value = undefined
+  },
+  // Sync, so a winner that disappears and comes back within one tick still clears the dismissal.
+  { flush: 'sync' },
+)
+
+const isWinDialogOpen = computed(
+  () => winner.value !== undefined && winner.value.id !== dismissedWinnerId.value,
+)
+
 export function useGame() {
   return {
     players,
     winLevel,
     winner,
+    isWinDialogOpen,
     canSelectWinLevel: (candidateWinLevel: WinLevel) =>
       rules.canSelectWinLevel(gameState.value, candidateWinLevel),
     addPlayer(name: string, gender: Gender) {
@@ -52,6 +71,9 @@ export function useGame() {
     },
     startNewGame() {
       gameState.value = rules.startNewGame(gameState.value)
+    },
+    dismissWinner() {
+      dismissedWinnerId.value = winner.value?.id
     },
   }
 }
