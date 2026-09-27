@@ -64,6 +64,17 @@ Cinzel 700 (Google Fonts) is used only for the "Munchkin" wordmark and the 404 p
 Everything else uses the system sans stack: `ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
 sans-serif`.
 
+The player list has two layouts. Below `sm` it's a column of rows (`src/components/PlayerRow.vue`);
+from `sm` up it's a grid of dark cards (`src/components/PlayerCard.vue`, adapted from the uiverse
+card alexmaracinaru/white-octopus-62). Each player `<li>` in `PlayerList.vue` renders both
+components and hides one per breakpoint, so a change to what a player shows has to be made in
+both. The dashed add card at the end of the grid only exists when there are players; the empty
+state keeps the full-width add button at every width. On the ink card the bonus is shown in
+chip-label instead of bonus-positive or bonus-negative, which are under 3:1 contrast on ink; the
+`+` or `-` sign carries the direction. The block behind the ring is card-coloured because
+LevelRing draws its number in ink (win-red when the player is one kill from winning). LevelRing is
+shared, and its 76px desktop size (`sm:size-19`) has to fit the card's 88px block.
+
 No official Munchkin logo or artwork anywhere; the wordmark is typographic text only. The
 disclaimer, shown on the page, is verbatim: "Unofficial fan project. Not affiliated with Steve
 Jackson Games or Galápagos Jogos."
