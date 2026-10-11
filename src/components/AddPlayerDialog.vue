@@ -32,6 +32,7 @@ function submitNewPlayer(closeDialog: () => void) {
           <span class="text-sm font-semibold text-gold-muted">Name</span>
           <input
             v-model="nameInput"
+            name="player"
             autofocus
             autocomplete="off"
             :maxlength="MAX_NAME_LENGTH"
