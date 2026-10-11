@@ -67,6 +67,7 @@ function removeAfterConfirmation() {
           <span class="text-sm font-semibold text-gold-muted">Name</span>
           <input
             :value="player.name"
+            name="player"
             autocomplete="off"
             :maxlength="MAX_NAME_LENGTH"
             class="rounded-lg border border-row-border bg-white px-3 py-2 text-base outline-none focus:border-mustard"
