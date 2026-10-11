@@ -81,13 +81,33 @@ Jackson Games or Galápagos Jogos."
 
 ## The 404 page
 
-`public/404.html` is standalone: its own `<head>`, inline CSS, its own Google Fonts link. It sits
-outside the Vue build, so it can't reach `src/style.css` or Tailwind tokens, and hardcodes the
-same hex values by hand instead. A theme change has to be made in both places.
+`public/404.html` is standalone: its own `<head>`, its own stylesheet (`public/404.css`, linked as
+`/404.css` so it resolves at nested paths), its own Google Fonts link. It sits outside the Vue
+build, so it can't reach `src/style.css` or Tailwind tokens, and hardcodes the same hex values by
+hand instead. A theme change has to be made in both places.
 
 `wrangler.jsonc` sets `not_found_handling: "404-page"`, which is what makes the assets layer
 return this page with a real 404 status instead of an empty body. The page carries
 `<meta name="robots" content="noindex">`.
+
+## Security headers
+
+`public/_headers` sets the security headers on every response, including the 404 page. The
+assets layer applies it and doesn't serve the file itself. The Vite dev server ignores it, so
+check it with `npm run build && npx wrangler dev`.
+
+`X-Frame-Options: DENY` is enforced. The CSP ships as `Content-Security-Policy-Report-Only` for
+now, and since there's no report endpoint, violations only show in the browser console. Once
+production shows none, the Web Analytics beacon included, rename the header to
+`Content-Security-Policy`.
+
+The CSP allows three outside origins: `fonts.googleapis.com` for styles, `fonts.gstatic.com` for
+fonts, and `static.cloudflareinsights.com` for the Web Analytics beacon the edge injects, which
+reports to same-origin `/cdn-cgi/rum`. Allow the beacon by bare origin: its path carries a
+version, and a path-restricted source won't match it. A new external origin, an inline `<script>`
+or `<style>`, or a `style=` attribute needs a CSP change.
+
+HSTS and `X-Content-Type-Options: nosniff` come from the zone. Don't add them to `_headers`.
 
 ## Docker
 
@@ -127,7 +147,8 @@ must-revalidate`, with no `no-transform`.
 Traffic numbers come from Cloudflare Web Analytics. The zone-level site for `kleberkihara.com.br`
 has automatic setup and covers this hostname too: HTML served to a browser User-Agent includes the
 `cloudflareinsights.com/beacon.min.js` script, which the edge injects. Plain `curl` doesn't get
-it. No Worker code or repo file is involved. Confirmed the same day: a Web Analytics GraphQL query
+it. No Worker code is involved; the only repo file that matters is `public/_headers`, whose CSP has
+to allow the beacon (see Security headers). Confirmed the same day: a Web Analytics GraphQL query
 (`rumPageloadEventsAdaptiveGroups`, last 24 hours) listed 10 page loads for this hostname.
 
 ## Git workflow and CI/CD
