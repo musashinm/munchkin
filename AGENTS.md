@@ -96,10 +96,11 @@ return this page with a real 404 status instead of an empty body. The page carri
 assets layer applies it and doesn't serve the file itself. The Vite dev server ignores it, so
 check it with `npm run build && npx wrangler dev`.
 
-`X-Frame-Options: DENY` is enforced. The CSP ships as `Content-Security-Policy-Report-Only` for
-now, and since there's no report endpoint, violations only show in the browser console. Once
-production shows none, the Web Analytics beacon included, rename the header to
-`Content-Security-Policy`.
+`X-Frame-Options: DENY` and the CSP are both enforced. The CSP shipped as
+`Content-Security-Policy-Report-Only` first and was switched to enforcing on 2026-10-10, after
+production DevTools showed no violations on `/` or the 404 page and the beacon's `/cdn-cgi/rum`
+requests returned 204. With no report endpoint, a violation only shows in the browser console, so
+check it there after adding an origin.
 
 The CSP allows three outside origins: `fonts.googleapis.com` for styles, `fonts.gstatic.com` for
 fonts, and `static.cloudflareinsights.com` for the Web Analytics beacon the edge injects, which
