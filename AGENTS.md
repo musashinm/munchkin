@@ -103,10 +103,12 @@ requests returned 204. With no report endpoint, a violation only shows in the br
 check it there after adding an origin.
 
 The CSP allows three outside origins: `fonts.googleapis.com` for styles, `fonts.gstatic.com` for
-fonts, and `static.cloudflareinsights.com` for the Web Analytics beacon the edge injects, which
-reports to same-origin `/cdn-cgi/rum`. Allow the beacon by bare origin: its path carries a
-version, and a path-restricted source won't match it. A new external origin, an inline `<script>`
-or `<style>`, or a `style=` attribute needs a CSP change.
+fonts, and the Web Analytics beacon on `static.cloudflareinsights.com`, which the edge injects and
+which reports to same-origin `/cdn-cgi/rum`. Only the beacon's path is allowed, in two forms:
+`/beacon.min.js` matches that exact path, and `/beacon.min.js/` matches the versioned URL the edge
+actually injects (`/beacon.min.js/v4…`). If Cloudflare moves the beacon to another path, analytics
+stop with a CSP error in the console, so update both sources. A new external origin, an inline
+`<script>` or `<style>`, or a `style=` attribute needs a CSP change.
 
 HSTS and `X-Content-Type-Options: nosniff` come from the zone. Don't add them to `_headers`.
 
@@ -146,11 +148,12 @@ events, so the query itself works. Responses send `Cache-Control: public, max-ag
 must-revalidate`, with no `no-transform`.
 
 Traffic numbers come from Cloudflare Web Analytics. The zone-level site for `kleberkihara.com.br`
-has automatic setup and covers this hostname too: HTML served to a browser User-Agent includes the
-`cloudflareinsights.com/beacon.min.js` script, which the edge injects. Plain `curl` doesn't get
-it. No Worker code is involved; the only repo file that matters is `public/_headers`, whose CSP has
-to allow the beacon (see Security headers). Confirmed the same day: a Web Analytics GraphQL query
-(`rumPageloadEventsAdaptiveGroups`, last 24 hours) listed 10 page loads for this hostname.
+has automatic setup and covers this hostname too: HTML served to a request that sends `Accept:
+text/html` includes the `cloudflareinsights.com/beacon.min.js` script, which the edge injects. Plain
+`curl` doesn't get it. No Worker code is involved; the only repo file that matters is
+`public/_headers`, whose CSP has to allow the beacon (see Security headers). Confirmed the same day:
+a Web Analytics GraphQL query (`rumPageloadEventsAdaptiveGroups`, last 24 hours) listed 10 page
+loads for this hostname.
 
 ## Git workflow and CI/CD
 
