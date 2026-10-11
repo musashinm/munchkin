@@ -120,6 +120,11 @@ starts it; run one-off commands with `docker compose run --rm web <command>`, e.
 `docker compose run --rm web npm run ci:lint`. Git commands stay on the host: the image has no
 `git`.
 
+Both published ports are bound to `127.0.0.1`, so other machines on the network can't reach the dev
+server. Nothing listens on 8787 by default: `wrangler dev` listens on the container's own loopback
+unless told otherwise, so start it in the running container with
+`docker compose exec web npx wrangler dev --ip 0.0.0.0` after a build.
+
 The base image must be glibc (`node:24-bookworm-slim`), never Alpine: workerd, pulled in by
 Wrangler, ships no musl build.
 
