@@ -169,6 +169,17 @@ green pipeline.
 on `node:24-alpine`. It never builds or deploys; Alpine is fine here because none of the jobs
 execs workerd.
 
+Dependency updates come from Renovate, which runs weekly (Mondays 03:00, São Paulo time) as the
+bot account `musashinm-renovate` from the private `musashinm/renovate-runner` project;
+`renovate.json` here is its config. Nothing automerges: CI doesn't build, and every merge to
+`master` deploys, so build a Renovate MR locally (`npm ci`, `npm run build`,
+`npx wrangler deploy --dry-run`) before merging it. Keep the run before 04:00 on Monday, because
+Renovate's default lock-file maintenance schedule only opens MRs in that window.
+`constraints.npm` stays at `^11` because npm 12 rejects the `@tailwindcss/oxide-wasm32-wasi`
+tarball with `EALLOWREMOTE`, which fails every lockfile update. TypeScript 7 can't land until
+typescript-eslint, pulled in by `@vue/eslint-config-typescript`, widens its `typescript <6.1.0`
+peer range.
+
 Cloudflare Workers Builds builds and deploys on every push to `master`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
 to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
 dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
