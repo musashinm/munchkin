@@ -128,13 +128,11 @@ unless told otherwise, so start it in the running container with
 The base image must be glibc (`node:26-bookworm-slim`), never Alpine: workerd, pulled in by
 Wrangler, ships no musl build.
 
-`node:26-bookworm-slim` has no system CA store (`/etc/ssl/certs` does not exist), and this Dockerfile
-does not install `ca-certificates` to fix it. Two reasons that's fine here: `npm ci` uses Node's
-own bundled CA trust store, not the system one, and this is a dev-only image (Cloudflare Workers
-Builds does the production build and deploy), so this assets-only Worker never makes an outbound
-HTTPS call through workerd at runtime. Verified: in this container, `npm ci`, `npm run build`,
-`npx wrangler deploy --dry-run`, and curl checks against Vite on 5173 and `wrangler dev` on 8787
-all passed with no CA store present.
+`node:26-bookworm-slim` has no system CA store (`/etc/ssl/certs` does not exist), so the Dockerfile
+installs `ca-certificates`. `wrangler dev` needs it: without one, workerd exits at startup with "No
+CA certificates were loaded from the system" (seen on 2026-11-02 on Node 24 and 26, with workerd
+1.20261019.1 and 1.20261101.1). `npm ci`, `npm run build` and `npx wrangler deploy --dry-run` all
+pass without it, so only starting `wrangler dev` shows the failure.
 
 `docker compose down` only stops containers started by `docker compose up`. A container started
 with `docker compose run` keeps running after `down` and has to be stopped by name.
