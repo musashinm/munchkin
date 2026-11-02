@@ -8,6 +8,6 @@
   "prHourlyLimit": 0,
   "packageRules": [
     { "matchDepTypes": ["engines"], "enabled": false },
-    { "matchDatasources": ["docker"], "matchPackageNames": ["node"], "groupName": "node images" }
+    { "matchDatasources": ["docker", "node-version"], "matchPackageNames": ["node"], "groupName": "node images" }
   ]
 }

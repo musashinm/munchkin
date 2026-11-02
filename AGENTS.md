@@ -6,7 +6,7 @@ Vue 3.5 (`<script setup>`, TypeScript ~6.0) + Tailwind CSS v4 (CSS-first `@theme
 `@tailwindcss/vite`) + Cloudflare Workers with static assets: an assets-only Worker, no `main`
 script, no `@cloudflare/vite-plugin`. Vite 8 builds to `./dist`; Wrangler 4 serves it. No Vue
 Router, no Pinia, a deliberate choice for a single-page, single-sitting tool with no routes and no
-server state. Node 24 (`engines`: `^22.18.0 || >=24.12.0`).
+server state. Node 26 (`engines`: `^22.18.0 || >=24.12.0`).
 
 Vitest (`npm test`) covers the pure game logic in `src/game/` only. There are no component tests.
 `tsconfig.vitest.json` makes `npm run type-check` type-check the test files too.
@@ -125,10 +125,10 @@ server. Nothing listens on 8787 by default: `wrangler dev` listens on the contai
 unless told otherwise, so start it in the running container with
 `docker compose exec web npx wrangler dev --ip 0.0.0.0` after a build.
 
-The base image must be glibc (`node:24-bookworm-slim`), never Alpine: workerd, pulled in by
+The base image must be glibc (`node:26-bookworm-slim`), never Alpine: workerd, pulled in by
 Wrangler, ships no musl build.
 
-`node:24-bookworm-slim` has no system CA store (`/etc/ssl/certs` does not exist), and this Dockerfile
+`node:26-bookworm-slim` has no system CA store (`/etc/ssl/certs` does not exist), and this Dockerfile
 does not install `ca-certificates` to fix it. Two reasons that's fine here: `npm ci` uses Node's
 own bundled CA trust store, not the system one, and this is a dev-only image (Cloudflare Workers
 Builds does the production build and deploy), so this assets-only Worker never makes an outbound
@@ -166,7 +166,7 @@ loads for this hostname.
 green pipeline.
 
 `.gitlab-ci.yml` covers verification only: `npm run ci:lint`, `npm run type-check` and `npm test`,
-on `node:24-alpine`. It never builds or deploys; Alpine is fine here because none of the jobs
+on `node:26-alpine`. It never builds or deploys; Alpine is fine here because none of the jobs
 execs workerd.
 
 Dependency updates come from Renovate, which runs weekly (Mondays 03:00, São Paulo time) as the
@@ -180,7 +180,7 @@ tarball with `EALLOWREMOTE`, which fails every lockfile update. TypeScript 7 can
 typescript-eslint, pulled in by `@vue/eslint-config-typescript`, widens its `typescript <6.1.0`
 peer range.
 
-Cloudflare Workers Builds builds and deploys on every push to `master`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
+Cloudflare Workers Builds builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (24.22.1 on 2026-11-02). Keep it on the same major as the images in `Dockerfile` and `.gitlab-ci.yml`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
 to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
 dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
 (`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in `wrangler.jsonc`, with
