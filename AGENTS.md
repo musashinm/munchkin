@@ -178,7 +178,7 @@ tarball with `EALLOWREMOTE`, which fails every lockfile update. TypeScript 7 can
 typescript-eslint, pulled in by `@vue/eslint-config-typescript`, widens its `typescript <6.1.0`
 peer range.
 
-Cloudflare Workers Builds builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (24.22.1 on 2026-11-02). Keep it on the same major as the images in `Dockerfile` and `.gitlab-ci.yml`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
+Cloudflare Workers Builds builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (Node 24 on 2026-11-02). Keep it on the same major as the images in `Dockerfile` and `.gitlab-ci.yml`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
 to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
 dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
 (`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in `wrangler.jsonc`, with
