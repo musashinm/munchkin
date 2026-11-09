@@ -4,7 +4,7 @@
 # The base MUST be glibc, not Alpine: workerd (pulled in by wrangler) ships
 # no musl build, so npm installs the glibc binary on Alpine and it then fails
 # at exec with "workerd: not found".
-FROM node:26-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9
+FROM node:26-bookworm-slim@sha256:add5c17c14752c54d2f3d519ec46a3815684d41c33f198bcb09fb998f7dcbf68
 
 # workerd won't start without a system CA store, and the slim image has none.
 RUN apt-get update \
