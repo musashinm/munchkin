@@ -188,6 +188,11 @@ tarball. Every CI job and the `Dockerfile` install the npm that `packageManager`
 anything else, and the `lint` job fails when the `Dockerfile` line no longer matches `package.json`,
 so bump both together. Workers Builds reads `packageManager` on its own.
 
+`package.json` overrides `minimatch` to `^11.0.5` for `@typescript-eslint/typescript-estree` only,
+because its latest release still asks for `^10.2.2` and every 10.x is affected by
+GHSA-g3hv-75wg-m249. Drop the override once `npm view @typescript-eslint/typescript-estree
+dependencies.minimatch` shows `^11`.
+
 Cloudflare Workers Builds, connected to the GitHub repo `musashinm/munchkin`, builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
 to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
 dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
