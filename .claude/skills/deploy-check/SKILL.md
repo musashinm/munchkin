@@ -1,6 +1,6 @@
 ---
 name: deploy-check
-description: Use when about to push commits or open an MR for the munchkin tracker, to run pre-push verification before it goes out, and again after a deploy lands to smoke-test the live site.
+description: Use when about to push commits or open a PR for the munchkin tracker, to run pre-push verification before it goes out, and again after a deploy lands to smoke-test the live site.
 disable-model-invocation: true
 ---
 
@@ -14,9 +14,9 @@ Pre-push checklist for this repo, plus the three checks that can only run after 
 
 1. On a feature branch, not `master` (master is protected and rejects direct pushes).
 2. Working tree clean (`git status`), no stray uncommitted files.
-3. `npm run ci:lint` passes (`oxlint . && eslint .`). This is the non-mutating check, the same one `.gitlab-ci.yml` runs. Do not use `npm run lint` here: it runs oxlint and eslint with `--fix` and rewrites files.
+3. `npm run ci:lint` passes (`oxlint . && eslint .`). This is the non-mutating check, the same one the `lint` job in `.github/workflows/ci.yml` runs. Do not use `npm run lint` here: it runs oxlint and eslint with `--fix` and rewrites files.
 4. `npm run type-check` passes (`vue-tsc --build`).
-5. `npm test` passes (`vitest run`). It covers the pure game logic in `src/game/` only; there are no component tests. Same check as the `test` job in `.gitlab-ci.yml`.
+5. `npm test` passes (`vitest run`). It covers the pure game logic in `src/game/` only; there are no component tests. Same check as the `test` job in `.github/workflows/ci.yml`.
 6. `npm run build`, then `npx wrangler deploy --dry-run`. This is an assets-only Worker with no `main` script and no `@cloudflare/vite-plugin`, so the dry-run reads `wrangler.jsonc` directly and takes its assets from `./dist`. Build first so `dist` exists and is current.
 
 Every command above except the git ones can also run in the optional dev container, by prefixing `docker compose run --rm web`, for example `docker compose run --rm web npm run ci:lint`. Git commands stay on the host: the image has no `git`.
