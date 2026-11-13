@@ -168,14 +168,14 @@ through a PR that requires the `lint`, `type-check` and `test` checks to pass.
 `.node-version`. It never builds or deploys.
 
 Dependency updates come from Dependabot (`.github/dependabot.yml`), weekly on Mondays at 09:00 São
-Paulo time, for npm, the `Dockerfile` image and the actions in the CI workflow, and each new release
-waits a 7-day cooldown before Dependabot proposes it. Minor and patch updates are grouped per
-ecosystem. The vitest, vue, oxlint, tailwind and typescript-eslint families each get their own
-group, majors included, and those groups have to stay above the catch-all group in the file, because
-Dependabot puts a dependency in the first group it matches. Nothing automerges: CI doesn't build,
-and every merge to `master` deploys, so build a Dependabot PR locally (`npm ci`, `npm run build`,
-`npx wrangler deploy --dry-run`) before merging it. `package.json` pins `packageManager` to npm 11,
-because Dependabot otherwise writes the lockfile with npm 12, which rejects the
+Paulo time, for npm, the `Dockerfile` image and the actions in the CI workflow, and a version update
+waits until the release is 7 days old. Security updates skip that cooldown. Minor and patch updates
+are grouped per ecosystem. The vitest, vue, oxlint, tailwind and typescript-eslint families each get
+their own group, majors included, and those groups have to stay above the catch-all group in the
+file, because Dependabot puts a dependency in the first group it matches. Nothing automerges: CI
+doesn't build, and every merge to `master` deploys, so build a Dependabot PR locally (`npm ci`, `npm
+run build`, `npx wrangler deploy --dry-run`) before merging it. `package.json` pins `packageManager`
+to npm 11, because Dependabot otherwise writes the lockfile with npm 12, which rejects the
 `@tailwindcss/oxide-wasm32-wasi` tarball with `EALLOWREMOTE`. Dependabot has no lock-file
 maintenance, so transitive dependencies only move when a direct one does or a security update lands;
 refresh the lockfile by hand now and then. It ignores every major update of the Docker `node` image
