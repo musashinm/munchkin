@@ -45,6 +45,11 @@
     "vue-tsc": "^3.3.7",
     "wrangler": "^4.131.2"
   },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.5"
+    }
+  },
   "engines": {
     "node": "^22.18.0 || >=24.12.0"
   }
