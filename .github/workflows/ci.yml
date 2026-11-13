@@ -23,6 +23,13 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      # Node can bundle a different npm major than package.json names, so install that one.
+      - run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: npm --version
+      - name: Dockerfile npm matches packageManager
+        run: |
+          expected="$(node -p "require('./package.json').packageManager")"
+          grep -qxF "RUN npm install --global ${expected}" Dockerfile || { echo "Dockerfile must install ${expected} (package.json packageManager)"; exit 1; }
       - run: npm ci
       - run: npm run ci:lint
 
@@ -36,6 +43,9 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      # Node can bundle a different npm major than package.json names, so install that one.
+      - run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: npm --version
       - run: npm ci
       - run: npm run type-check
 
@@ -49,5 +59,8 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      # Node can bundle a different npm major than package.json names, so install that one.
+      - run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: npm --version
       - run: npm ci
       - run: npm test
