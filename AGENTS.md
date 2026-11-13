@@ -167,16 +167,20 @@ through a PR that requires the `lint`, `type-check` and `test` checks to pass.
 (`npm run ci:lint`), `type-check` and `test`, on `ubuntu-latest` with the Node version from
 `.node-version`. It never builds or deploys.
 
-Dependency updates come from Renovate, which runs weekly (Mondays 03:00, São Paulo time) as the
-bot account `musashinm-renovate` from the private `musashinm/renovate-runner` project;
-`renovate.json` here is its config. Nothing automerges: CI doesn't build, and every merge to
-`master` deploys, so build a Renovate MR locally (`npm ci`, `npm run build`,
-`npx wrangler deploy --dry-run`) before merging it. Keep the run before 04:00 on Monday, because
-Renovate's default lock-file maintenance schedule only opens MRs in that window.
-`constraints.npm` stays at `^11` because npm 12 rejects the `@tailwindcss/oxide-wasm32-wasi`
-tarball with `EALLOWREMOTE`, which fails every lockfile update. TypeScript 7 can't land until
-typescript-eslint, pulled in by `@vue/eslint-config-typescript`, widens its `typescript <6.1.0`
-peer range.
+Dependency updates come from Dependabot (`.github/dependabot.yml`), weekly on Mondays at 03:00 São
+Paulo time, for npm, the `Dockerfile` image and the actions in the CI workflow. Minor and patch
+updates are grouped per ecosystem. The vitest, vue, oxlint, tailwind and typescript-eslint families
+each get their own group, majors included, and those groups have to stay above the catch-all group
+in the file, because Dependabot puts a dependency in the first group it matches. Nothing automerges:
+CI doesn't build, and every merge to `master` deploys, so build a Dependabot PR locally (`npm ci`,
+`npm run build`, `npx wrangler deploy --dry-run`) before merging it. `package.json` pins
+`packageManager` to npm 11, because Dependabot otherwise writes the lockfile with npm 12, which
+rejects the `@tailwindcss/oxide-wasm32-wasi` tarball with `EALLOWREMOTE`. Dependabot has no
+lock-file maintenance, so transitive dependencies only move when a direct one does or a security
+update lands; refresh the lockfile by hand now and then. It also doesn't update `.tool-versions` or
+`.node-version`: bump those by hand when the `Dockerfile` image's Node changes. TypeScript 7 is
+ignored in `dependabot.yml` until typescript-eslint, pulled in by `@vue/eslint-config-typescript`,
+widens its `typescript <6.1.0` peer range.
 
 Cloudflare Workers Builds, connected to the GitHub repo `musashinm/munchkin`, builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
 to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
