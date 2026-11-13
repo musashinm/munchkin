@@ -12,7 +12,7 @@ Vitest (`npm test`) covers the pure game logic in `src/game/` only. There are no
 `tsconfig.vitest.json` makes `npm run type-check` type-check the test files too.
 
 `npm run lint` runs oxlint then ESLint, both with `--fix`, so it mutates files. `npm run ci:lint`
-(`oxlint . && eslint .`) is the non-mutating check, and it's what `.gitlab-ci.yml` runs, alongside
+(`oxlint . && eslint .`) is the non-mutating check, and it's what `.github/workflows/ci.yml` runs, alongside
 `type-check` and `test`. Use `ci:lint` to check without touching files, `lint` to fix what it
 finds.
 
@@ -160,12 +160,12 @@ loads for this hostname.
 
 ## Git workflow and CI/CD
 
-`master` is protected. Work happens on a feature branch, merged through an MR that requires a
-green pipeline.
+`master` is protected by a repository ruleset. Work happens on a feature branch, squash-merged
+through a PR that requires the `lint`, `type-check` and `test` checks to pass.
 
-`.gitlab-ci.yml` covers verification only: `npm run ci:lint`, `npm run type-check` and `npm test`,
-on `node:26-alpine`. It never builds or deploys; Alpine is fine here because none of the jobs
-execs workerd.
+`.github/workflows/ci.yml` (GitHub Actions) covers verification only: jobs `lint`
+(`npm run ci:lint`), `type-check` and `test`, on `ubuntu-latest` with the Node version from
+`.node-version`. It never builds or deploys.
 
 Dependency updates come from Renovate, which runs weekly (Mondays 03:00, São Paulo time) as the
 bot account `musashinm-renovate` from the private `musashinm/renovate-runner` project;
@@ -178,7 +178,7 @@ tarball with `EALLOWREMOTE`, which fails every lockfile update. TypeScript 7 can
 typescript-eslint, pulled in by `@vue/eslint-config-typescript`, widens its `typescript <6.1.0`
 peer range.
 
-Cloudflare Workers Builds builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (Node 24 on 2026-11-02). Keep it on the same major as the images in `Dockerfile` and `.gitlab-ci.yml`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
+Cloudflare Workers Builds, connected to the GitHub repo `musashinm/munchkin`, builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
 to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
 dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
 (`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in `wrangler.jsonc`, with
