@@ -11,6 +11,10 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
+# Node can bundle a different npm major than package.json's packageManager.
+# Install that exact npm; CI's lint job fails if this line drifts from it.
+RUN npm install --global npm@11.21.2
+
 WORKDIR /app
 
 # No COPY: compose bind-mounts the source and masks node_modules with a

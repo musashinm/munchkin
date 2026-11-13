@@ -182,6 +182,12 @@ update lands; refresh the lockfile by hand now and then. It also doesn't update 
 ignored in `dependabot.yml` until typescript-eslint, pulled in by `@vue/eslint-config-typescript`,
 widens its `typescript <6.1.0` peer range.
 
+Node can ship a new npm major inside one Node major (Node 20.7.0 moved from npm 9 to npm 10), so a
+later Node 26.x could bring npm 12 and break `npm ci` on the same `@tailwindcss/oxide-wasm32-wasi`
+tarball. Every CI job and the `Dockerfile` install the npm that `packageManager` names before
+anything else, and the `lint` job fails when the `Dockerfile` line no longer matches `package.json`,
+so bump both together. Workers Builds reads `packageManager` on its own.
+
 Cloudflare Workers Builds, connected to the GitHub repo `musashinm/munchkin`, builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
 to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
 dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
