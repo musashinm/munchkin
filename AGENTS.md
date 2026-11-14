@@ -174,7 +174,10 @@ are grouped per ecosystem. The vitest, vue, oxlint, tailwind and typescript-esli
 their own group, majors included, and those groups have to stay above the catch-all group in the
 file, because Dependabot puts a dependency in the first group it matches. Nothing automerges: CI
 doesn't build, and every merge to `master` deploys, so build a Dependabot PR locally (`npm ci`, `npm
-run build`, `npx wrangler deploy --dry-run`) before merging it. `package.json` pins `packageManager`
+run build`, `npx wrangler deploy --dry-run`) before merging it. `.github/CODEOWNERS` assigns every
+file to `@musashinm`, which is how Dependabot PRs request a review: `dependabot.yml` dropped its
+`reviewers` option. The ruleset must not require code owner review, or the owner couldn't merge
+their own PRs. `package.json` pins `packageManager`
 to npm 11, because Dependabot otherwise writes the lockfile with npm 12, which rejects the
 `@tailwindcss/oxide-wasm32-wasi` tarball with `EALLOWREMOTE`. Dependabot has no lock-file
 maintenance, so transitive dependencies only move when a direct one does or a security update lands;
