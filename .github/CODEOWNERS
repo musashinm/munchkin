@@ -1,0 +1,2 @@
+# Requests the owner's review on Dependabot PRs. dependabot.yml has no reviewers option any more.
+* @musashinm
