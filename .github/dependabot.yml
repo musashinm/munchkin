@@ -6,13 +6,18 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "03:00"
+      time: "09:00"
       timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 2
     ignore:
-      # typescript-eslint (via @vue/eslint-config-typescript) caps its peer range at typescript <6.1.0.
+      # The Dockerfile and .node-version pin Node 26; the types follow it, by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint (via @vue/eslint-config-typescript) peers typescript <6.1.0; lift this once it accepts 7.
       - dependency-name: typescript
-        versions: [">=7"]
+        update-types: ["version-update:semver-major"]
     # Dependabot puts a dependency in the first group it matches: keep the family groups above "non-major".
     groups:
       vitest:
@@ -40,13 +45,15 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "03:00"
+      time: "09:00"
       timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 2
     ignore:
-      # Odd Node majors are non-LTS. Docker ranges use Bundler syntax.
+      # The Dockerfile and .node-version pin Node 26; a major bump needs them changed by hand.
       - dependency-name: "node"
-        versions: ["~> 25.0", "~> 27.0", "~> 29.0"]
+        update-types: ["version-update:semver-major"]
     groups:
       non-major:
         applies-to: version-updates
@@ -58,8 +65,10 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "03:00"
+      time: "09:00"
       timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 2
     groups:
       non-major:

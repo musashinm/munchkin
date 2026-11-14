@@ -167,20 +167,23 @@ through a PR that requires the `lint`, `type-check` and `test` checks to pass.
 (`npm run ci:lint`), `type-check` and `test`, on `ubuntu-latest` with the Node version from
 `.node-version`. It never builds or deploys.
 
-Dependency updates come from Dependabot (`.github/dependabot.yml`), weekly on Mondays at 03:00 São
-Paulo time, for npm, the `Dockerfile` image and the actions in the CI workflow. Minor and patch
-updates are grouped per ecosystem. The vitest, vue, oxlint, tailwind and typescript-eslint families
-each get their own group, majors included, and those groups have to stay above the catch-all group
-in the file, because Dependabot puts a dependency in the first group it matches. Nothing automerges:
-CI doesn't build, and every merge to `master` deploys, so build a Dependabot PR locally (`npm ci`,
-`npm run build`, `npx wrangler deploy --dry-run`) before merging it. `package.json` pins
-`packageManager` to npm 11, because Dependabot otherwise writes the lockfile with npm 12, which
-rejects the `@tailwindcss/oxide-wasm32-wasi` tarball with `EALLOWREMOTE`. Dependabot has no
-lock-file maintenance, so transitive dependencies only move when a direct one does or a security
-update lands; refresh the lockfile by hand now and then. It also doesn't update `.tool-versions` or
-`.node-version`: bump those by hand when the `Dockerfile` image's Node changes. TypeScript 7 is
-ignored in `dependabot.yml` until typescript-eslint, pulled in by `@vue/eslint-config-typescript`,
-widens its `typescript <6.1.0` peer range.
+Dependency updates come from Dependabot (`.github/dependabot.yml`), weekly on Mondays at 09:00 São
+Paulo time, for npm, the `Dockerfile` image and the actions in the CI workflow, and a version update
+waits until the release is 7 days old. Security updates skip that cooldown. Minor and patch updates
+are grouped per ecosystem. The vitest, vue, oxlint, tailwind and typescript-eslint families each get
+their own group, majors included, and those groups have to stay above the catch-all group in the
+file, because Dependabot puts a dependency in the first group it matches. Nothing automerges: CI
+doesn't build, and every merge to `master` deploys, so build a Dependabot PR locally (`npm ci`, `npm
+run build`, `npx wrangler deploy --dry-run`) before merging it. `package.json` pins `packageManager`
+to npm 11, because Dependabot otherwise writes the lockfile with npm 12, which rejects the
+`@tailwindcss/oxide-wasm32-wasi` tarball with `EALLOWREMOTE`. Dependabot has no lock-file
+maintenance, so transitive dependencies only move when a direct one does or a security update lands;
+refresh the lockfile by hand now and then. It ignores every major update of the Docker `node` image
+and of `@types/node`: a new Node major is a hand change to the `Dockerfile`, `.node-version`,
+`.tool-versions` and `@types/node` together. It also ignores TypeScript majors until
+typescript-eslint, pulled in by `@vue/eslint-config-typescript`, widens its `typescript <6.1.0` peer
+range. A `@dependabot ignore this major version` comment on a PR only skips that one major, so these
+rules live in `dependabot.yml`.
 
 Node can ship a new npm major inside one Node major (Node 20.7.0 moved from npm 9 to npm 10), so a
 later Node 26.x could bring npm 12 and break `npm ci` on the same `@tailwindcss/oxide-wasm32-wasi`
