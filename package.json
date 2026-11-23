@@ -24,26 +24,26 @@
     "vue": "^3.5.40"
   },
   "devDependencies": {
-    "@tsconfig/node26": "^26.0.1",
+    "@tsconfig/node26": "^26.0.2",
     "@types/node": "^26.0.0",
-    "@vitejs/plugin-vue": "^6.0.8",
+    "@vitejs/plugin-vue": "^6.0.11",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.7.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-oxlint": "~1.93.0",
-    "eslint-plugin-vue": "~10.12.0",
+    "eslint-plugin-vue": "~10.12.1",
     "jiti": "^2.7.0",
     "npm-run-all2": "^9.0.2",
     "oxlint": "~1.93.0",
-    "prettier": "3.9.10",
+    "prettier": "3.10.1",
     "typescript": "~6.0.0",
-    "vite": "^8.3.7",
+    "vite": "^8.3.8",
     "vite-plugin-vue-devtools": "^8.1.5",
     "vitest": "^5.0.1",
     "vue-eslint-parser": "^10.4.1",
     "vue-tsc": "^3.3.7",
-    "wrangler": "^4.131.2"
+    "wrangler": "^4.163.0"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
