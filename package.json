@@ -2,6 +2,7 @@
   "name": "munchkin",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "npm@11.21.2",
   "scripts": {

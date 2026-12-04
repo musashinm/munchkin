@@ -66,8 +66,10 @@ sans-serif`.
 
 The player list has two layouts. Below `sm` it's a column of rows (`src/components/PlayerRow.vue`);
 from `sm` up it's a grid of dark cards (`src/components/PlayerCard.vue`, adapted from the uiverse
-card alexmaracinaru/white-octopus-62). Each player `<li>` in `PlayerList.vue` renders both
-components and hides one per breakpoint, so a change to what a player shows has to be made in
+card alexmaracinaru/white-octopus-62). The card's MIT notice is `public/third-party-notices.txt`. Keep
+it in `public/`, so the build copies it to `dist` and it ships with the deployed site.
+Each player `<li>` in `PlayerList.vue` renders both components and hides one per breakpoint, so a
+change to what a player shows has to be made in
 both. The dashed add card at the end of the grid only exists when there are players; the empty
 state keeps the full-width add button at every width. On the ink card the bonus is shown in
 chip-label instead of bonus-positive or bonus-negative, which are under 3:1 contrast on ink; the

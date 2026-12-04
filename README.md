@@ -7,6 +7,8 @@ Tailwind CSS, with game state saved to the browser via localStorage.
 Add players, track level and bonus, and get a win screen at level 10, or 20 for an Epic game. A
 refresh or a closed tab doesn't lose the game.
 
+Use it at [munchkin.kleberkihara.com.br](https://munchkin.kleberkihara.com.br/).
+
 ## Run it
 
 Natively:
@@ -41,6 +43,22 @@ step and no deploy job in CI (GitHub Actions), which only runs lint, type-check,
 test build.
 Preview URLs are off in `wrangler.jsonc`; preview builds for other branches are a separate
 dashboard setting and stay off.
+
+To deploy your own copy, edit `wrangler.jsonc` first. Set `name` to one that no Worker in your
+Cloudflare account uses, because deploying under an existing name replaces that Worker. Then change
+`routes`, which points at my domain. If you don't have a domain on Cloudflare, remove `routes` and set
+`workers_dev` to `true`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately, as described in
+[SECURITY.md](SECURITY.md).
+
+## License
+
+The code is under the [MIT license](LICENSE). It doesn't cover the Munchkin name or artwork, which
+belong to Steve Jackson Games. The player card is adapted from someone else's MIT-licensed work, and
+its notice is in [third-party-notices.txt](public/third-party-notices.txt).
 
 ## Disclaimer
 

@@ -1,0 +1,52 @@
+# Contributing
+
+Bug reports and pull requests are welcome. For anything bigger than a small fix, open an issue
+first, so we can agree on the change before you write it.
+
+## Setup
+
+Fork the repo, clone your fork and create a branch from `master`. You need Node 26, the version in
+`.node-version`.
+
+```sh
+npm install --global "$(node -p "require('./package.json').packageManager")"
+npm ci
+npm run dev
+```
+
+The first command installs the npm version that `package.json` names, the same one CI uses.
+
+There's also an optional Docker setup: `docker compose up`.
+
+## Before you open a PR
+
+Run the same checks CI runs:
+
+```sh
+npm run ci:lint
+npm run type-check
+npm test
+npm run build
+npx wrangler deploy --dry-run
+```
+
+The last one deploys nothing and needs no Cloudflare account.
+
+`npm run lint` fixes what it can, and `npm run format` runs Prettier on `src/`.
+
+Open the PR against `master` in this repo. CI on a PR from a fork only starts after I approve the
+run. PRs are squash-merged, and every merge deploys to the live site.
+
+## Things to know
+
+- `AGENTS.md` explains how the project works and why. It's written for coding agents, but it's the
+  best reference for people too.
+- Only the level decides who wins. The bonus never counts (see "Game rules" in `AGENTS.md`).
+- The player list has two layouts, `PlayerRow.vue` for phones and `PlayerCard.vue` from `sm` up. A
+  change to what a player shows goes in both.
+- The 404 page is outside the Vue build, so a theme change has to be repeated in `public/404.css`.
+- A change to the game logic in `src/game/` needs a test. There are no component tests, so check UI
+  changes in the browser at both widths.
+- Don't add official Munchkin logos, artwork or card text.
+
+Contributions are released under the [MIT license](LICENSE).
