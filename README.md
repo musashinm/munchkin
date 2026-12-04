@@ -18,6 +18,9 @@ npm install
 npm run dev
 ```
 
+The project is pinned to npm 11. [CONTRIBUTING.md](CONTRIBUTING.md) has the command that installs
+the pinned version.
+
 In Docker (optional; the native path above stays the default):
 
 ```sh
@@ -38,9 +41,9 @@ docker compose up
 
 ## Deploy
 
-Cloudflare Workers Builds builds and deploys on every push to `master`. There's no manual deploy
-step and no deploy job in CI (GitHub Actions), which only runs lint, type-check, the unit tests and a
-test build.
+Cloudflare Workers Builds builds and deploys this repo on every push to `master`. There's no manual
+deploy step here and no deploy job in CI (GitHub Actions), which only runs lint, type-check, the
+unit tests and a test build.
 Preview URLs are off in `wrangler.jsonc`; preview builds for other branches are a separate
 dashboard setting and stay off.
 
@@ -48,6 +51,13 @@ To deploy your own copy, edit `wrangler.jsonc` first. Set `name` to one that no 
 Cloudflare account uses, because deploying under an existing name replaces that Worker. Then change
 `routes`, which points at my domain. If you don't have a domain on Cloudflare, remove `routes` and set
 `workers_dev` to `true`.
+
+Workers Builds isn't connected to a fork, so the automatic deploys above don't apply to it. After
+configuring your Worker, deploy by hand:
+
+```sh
+npm run build && npx wrangler deploy
+```
 
 ## Contributing
 

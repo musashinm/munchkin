@@ -32,6 +32,9 @@ npx wrangler deploy --dry-run
 
 The last one deploys nothing and needs no Cloudflare account.
 
+The `lint` job in `.github/workflows/ci.yml` also fails when the npm version in the `Dockerfile`
+differs from `packageManager` in `package.json`, so change both together.
+
 `npm run lint` fixes what it can, and `npm run format` runs Prettier on `src/`.
 
 Open the PR against `master` in this repo. CI on a PR from a fork only starts after I approve the
