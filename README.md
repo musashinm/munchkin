@@ -42,8 +42,8 @@ docker compose up
 Cloudflare Workers Builds builds and deploys this repo on every push to `master`. There's no manual
 deploy step here and no deploy job in CI (GitHub Actions), which only runs lint, type-check, the
 unit tests and a test build.
-Preview URLs are off in `wrangler.jsonc`; preview builds for other branches are a separate
-dashboard setting and stay off.
+`preview_urls` is false in `wrangler.jsonc`, which turns off Version URLs; preview builds for other
+branches are a separate dashboard setting and stay off.
 
 To deploy your own copy, edit `wrangler.jsonc` first. Set `name` to one that no Worker in your
 Cloudflare account uses, because deploying under an existing name replaces that Worker. Then change
@@ -65,8 +65,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately, as des
 ## License
 
 The code is under the [MIT license](LICENSE). It doesn't cover the Munchkin name or artwork, which
-belong to Steve Jackson Games. The player card is adapted from someone else's MIT-licensed work, and
-its notice is in [third-party-notices.txt](public/third-party-notices.txt).
+belong to Steve Jackson Games. The player card is adapted from someone else's MIT-licensed work,
+and the built site bundles Vue, VueUse, Tailwind CSS and a Vite helper. Their notices and this
+project's own are in [third-party-notices.txt](public/third-party-notices.txt), which the build
+ships in `dist`.
 
 ## Disclaimer
 

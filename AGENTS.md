@@ -66,8 +66,10 @@ sans-serif`.
 
 The player list has two layouts. Below `sm` it's a column of rows (`src/components/PlayerRow.vue`);
 from `sm` up it's a grid of dark cards (`src/components/PlayerCard.vue`, adapted from the uiverse
-card alexmaracinaru/white-octopus-62). The card's MIT notice is `public/third-party-notices.txt`. Keep
-it in `public/`, so the build copies it to `dist` and it ships with the deployed site.
+card alexmaracinaru/white-octopus-62). `public/third-party-notices.txt` holds the card's MIT notice,
+the notices of the bundled libraries (Vue, VueUse, Tailwind CSS, Vite's preload helper) and this
+project's own. Keep it in `public/`, so the build copies it to `dist` and it ships with the deployed
+site. A new runtime dependency needs its notice added there.
 Each player `<li>` in `PlayerList.vue` renders both components and hides one per breakpoint, so a
 change to what a player shows has to be made in
 both. The dashed add card at the end of the grid only exists when there are players; the empty
@@ -199,7 +201,7 @@ dependencies.minimatch` shows `^11`.
 Cloudflare Workers Builds, connected to this GitHub repo, builds and deploys on every push to
 `master`. `.node-version` pins the Node major for those builds, because without it they use
 Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as
-the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs.
+the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Version URLs.
 Whether pushes to other branches get preview builds is a separate Workers Builds setting in the
 Cloudflare dashboard (the Worker's Settings, in the build section), and it should stay off. The
 custom domain (`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in
