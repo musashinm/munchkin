@@ -87,7 +87,15 @@ watch(isWinDialogOpen, (isOpen) => {
       />
     </main>
     <footer class="px-6 py-4 text-center text-[11px] text-disclaimer">
-      Unofficial fan project. Not affiliated with Steve Jackson Games or Galápagos Jogos.
+      <p>Unofficial fan project. Not affiliated with Steve Jackson Games or Galápagos Jogos.</p>
+      <a
+        href="https://github.com/musashinm/munchkin"
+        target="_blank"
+        rel="noopener"
+        class="inline-block py-3.5 text-xs text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        Source code on GitHub<span class="sr-only"> (opens in a new tab)</span>
+      </a>
     </footer>
 
     <button
