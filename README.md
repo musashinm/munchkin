@@ -11,15 +11,13 @@ Use it at [munchkin.kleberkihara.com.br](https://munchkin.kleberkihara.com.br/).
 
 ## Run it
 
-Natively:
+Natively (the project is pinned to npm 11, so install that version first with the command in
+[CONTRIBUTING.md](CONTRIBUTING.md)):
 
 ```sh
 npm install
 npm run dev
 ```
-
-The project is pinned to npm 11. [CONTRIBUTING.md](CONTRIBUTING.md) has the command that installs
-the pinned version.
 
 In Docker (optional; the native path above stays the default):
 
