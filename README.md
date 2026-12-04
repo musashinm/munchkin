@@ -7,9 +7,12 @@ Tailwind CSS, with game state saved to the browser via localStorage.
 Add players, track level and bonus, and get a win screen at level 10, or 20 for an Epic game. A
 refresh or a closed tab doesn't lose the game.
 
+Use it at [munchkin.kleberkihara.com.br](https://munchkin.kleberkihara.com.br/).
+
 ## Run it
 
-Natively:
+Natively (the project is pinned to npm 11, so install that version first with the command in
+[CONTRIBUTING.md](CONTRIBUTING.md)):
 
 ```sh
 npm install
@@ -36,10 +39,36 @@ docker compose up
 
 ## Deploy
 
-Cloudflare Workers Builds builds and deploys on every push to `master`. There's no manual deploy
-step and no deploy job in CI (GitHub Actions), which only runs lint, type-check and the unit tests.
-Preview URLs are off in `wrangler.jsonc`; preview builds for other branches are a separate
-dashboard setting and stay off.
+Cloudflare Workers Builds builds and deploys this repo on every push to `master`. There's no manual
+deploy step here and no deploy job in CI (GitHub Actions), which only runs lint, type-check, the
+unit tests and a test build.
+`preview_urls` is false in `wrangler.jsonc`, which turns off Version URLs; preview builds for other
+branches are a separate dashboard setting and stay off.
+
+To deploy your own copy, edit `wrangler.jsonc` first. Set `name` to one that no Worker in your
+Cloudflare account uses, because deploying under an existing name replaces that Worker. Then change
+`routes`, which points at my domain. If you don't have a domain on Cloudflare, remove `routes` and set
+`workers_dev` to `true`.
+
+Workers Builds isn't connected to a fork, so the automatic deploys above don't apply to it. After
+configuring your Worker, deploy by hand:
+
+```sh
+npm run build && npx wrangler deploy
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately, as described in
+[SECURITY.md](SECURITY.md).
+
+## License
+
+The code is under the [MIT license](LICENSE). It doesn't cover the Munchkin name or artwork, which
+belong to Steve Jackson Games. The player card is adapted from someone else's MIT-licensed work,
+and the built site bundles Vue, VueUse, Tailwind CSS and a Vite helper. Their notices and this
+project's own are in [third-party-notices.txt](public/third-party-notices.txt), which the build
+ships in `dist`.
 
 ## Disclaimer
 

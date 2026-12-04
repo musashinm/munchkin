@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Overview
 
-Pre-push checklist for this repo, plus the three checks that can only run after the deploy. It covers mechanical verification only. Judging code quality or design is Codex's job (every review runs on Codex, never a Claude subagent, per this user's global rule).
+Pre-push checklist for this repo, plus the three checks that can only run after the deploy. It covers mechanical verification only, not code quality or design. The checks on the live site are for the maintainer, after a merge.
 
 ## Checklist
 
@@ -17,7 +17,7 @@ Pre-push checklist for this repo, plus the three checks that can only run after 
 3. `npm run ci:lint` passes (`oxlint . && eslint .`). This is the non-mutating check, the same one the `lint` job in `.github/workflows/ci.yml` runs. Do not use `npm run lint` here: it runs oxlint and eslint with `--fix` and rewrites files.
 4. `npm run type-check` passes (`vue-tsc --build`).
 5. `npm test` passes (`vitest run`). It covers the pure game logic in `src/game/` only; there are no component tests. Same check as the `test` job in `.github/workflows/ci.yml`.
-6. `npm run build`, then `npx wrangler deploy --dry-run`. This is an assets-only Worker with no `main` script and no `@cloudflare/vite-plugin`, so the dry-run reads `wrangler.jsonc` directly and takes its assets from `./dist`. Build first so `dist` exists and is current.
+6. `npm run build`, then `npx wrangler deploy --dry-run`. This is an assets-only Worker with no `main` script and no `@cloudflare/vite-plugin`, so the dry-run reads `wrangler.jsonc` directly and takes its assets from `./dist`. Build first so `dist` exists and is current. The `build` job in CI runs the same two commands.
 
 Every command above except the git ones can also run in the optional dev container, by prefixing `docker compose run --rm web`, for example `docker compose run --rm web npm run ci:lint`. Git commands stay on the host: the image has no `git`.
 
@@ -41,8 +41,8 @@ Expect status `404`, with a body containing `wrong door`. That text comes from `
 curl -sI https://munchkin.kleberkihara.com.br/nope | grep -iE '^(content-security-policy|x-frame-options):'
 ```
 
-Expect both headers from `public/_headers`, `content-security-policy:` (not `content-security-policy-report-only:`) and `x-frame-options: DENY`, on the 404 page too. If they're missing, check that `dist/_headers` exists after the build, and that the hostname isn't being served by the portfolio Worker through the wildcard zone route (see "Git workflow and CI/CD" in AGENTS.md).
+Expect both headers from `public/_headers`, `content-security-policy:` (not `content-security-policy-report-only:`) and `x-frame-options: DENY`, on the 404 page too. If they're missing, check that `dist/_headers` exists after the build, and that the hostname isn't being caught by another Worker's wildcard zone route (see "Git workflow and CI/CD" in AGENTS.md).
 
 ## When NOT to Use
 
-Not a substitute for the Codex review pass before merge. This only confirms the build is mechanically sound, not that the change is correct or well designed.
+Not a substitute for a code review before merge. This only confirms the build is mechanically sound, not that the change is correct or well designed.

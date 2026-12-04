@@ -13,7 +13,7 @@ Vitest (`npm test`) covers the pure game logic in `src/game/` only. There are no
 
 `npm run lint` runs oxlint then ESLint, both with `--fix`, so it mutates files. `npm run ci:lint`
 (`oxlint . && eslint .`) is the non-mutating check, and it's what `.github/workflows/ci.yml` runs, alongside
-`type-check` and `test`. Use `ci:lint` to check without touching files, `lint` to fix what it
+`type-check`, `test` and `build`. Use `ci:lint` to check without touching files, `lint` to fix what it
 finds.
 
 ## Game rules
@@ -66,8 +66,12 @@ sans-serif`.
 
 The player list has two layouts. Below `sm` it's a column of rows (`src/components/PlayerRow.vue`);
 from `sm` up it's a grid of dark cards (`src/components/PlayerCard.vue`, adapted from the uiverse
-card alexmaracinaru/white-octopus-62). Each player `<li>` in `PlayerList.vue` renders both
-components and hides one per breakpoint, so a change to what a player shows has to be made in
+card alexmaracinaru/white-octopus-62). `public/third-party-notices.txt` holds the card's MIT notice,
+the notices of the bundled libraries (Vue, VueUse, Tailwind CSS, Vite's preload helper) and this
+project's own. Keep it in `public/`, so the build copies it to `dist` and it ships with the deployed
+site. A new runtime dependency needs its notice added there.
+Each player `<li>` in `PlayerList.vue` renders both components and hides one per breakpoint, so a
+change to what a player shows has to be made in
 both. The dashed add card at the end of the grid only exists when there are players; the empty
 state keeps the full-width add button at every width. On the ink card the bonus is shown in
 chip-label instead of bonus-positive or bonus-negative, which are under 3:1 contrast on ink; the
@@ -144,38 +148,33 @@ assets-only Worker with no `main` script, so ordinary asset requests and 404-pag
 served without running any Worker code, meaning Workers Logs and Traces stay empty for normal site
 traffic. That is expected.
 
-Checked after the first deploy, on 2026-09-22: `/` returns 200 and `/nope` returns 404. A Workers
-Observability query for service `munchkin` over the previous 7 days returned 0 events, even though
-requests hit the site in that window. The same query for the `kleberkihara` Worker returned
-events, so the query itself works. Responses send `Cache-Control: public, max-age=0,
-must-revalidate`, with no `no-transform`.
-
-Traffic numbers come from Cloudflare Web Analytics. The zone-level site for `kleberkihara.com.br`
-has automatic setup and covers this hostname too: HTML served to a request that sends `Accept:
-text/html` includes the `cloudflareinsights.com/beacon.min.js` script, which the edge injects. Plain
-`curl` doesn't get it. No Worker code is involved; the only repo file that matters is
-`public/_headers`, whose CSP has to allow the beacon (see Security headers). Confirmed the same day:
-a Web Analytics GraphQL query (`rumPageloadEventsAdaptiveGroups`, last 24 hours) listed 10 page
-loads for this hostname.
+Traffic numbers come from the zone's Cloudflare Web Analytics site, which has automatic setup on and
+covers this hostname too. The edge injects the `cloudflareinsights.com/beacon.min.js` script into
+HTML served to a request that sends `Accept: text/html`. Plain `curl` doesn't get it. No Worker code
+is involved; the only repo file that matters is `public/_headers`, whose CSP has to allow the beacon
+(see Security headers).
 
 ## Git workflow and CI/CD
 
-`master` is protected by a repository ruleset. Work happens on a feature branch, squash-merged
-through a PR that requires the `lint`, `type-check` and `test` checks to pass.
+`master` is protected by a repository ruleset. Work happens on a feature branch, or on a fork for
+outside contributors, and is squash-merged through a PR that requires the `lint`, `type-check`,
+`test` and `build` checks to pass.
 
 `.github/workflows/ci.yml` (GitHub Actions) covers verification only: jobs `lint`
-(`npm run ci:lint`), `type-check` and `test`, on `ubuntu-latest` with the Node version from
-`.node-version`. It never builds or deploys.
+(`npm run ci:lint`), `type-check`, `test` and `build`, on `ubuntu-latest` with the Node version from
+`.node-version`. The `build` job runs `npm run build` and then `npx wrangler deploy --dry-run`, which
+needs no Cloudflare credentials. CI never deploys.
 
 Dependency updates come from Dependabot (`.github/dependabot.yml`), weekly on Mondays at 09:00 São
 Paulo time, for npm, the `Dockerfile` image and the actions in the CI workflow, and a version update
 waits until the release is 7 days old. Security updates skip that cooldown. Minor and patch updates
 are grouped per ecosystem. The vitest, vue, oxlint, tailwind and typescript-eslint families each get
 their own group, majors included, and those groups have to stay above the catch-all group in the
-file, because Dependabot puts a dependency in the first group it matches. Nothing automerges: CI
-doesn't build, and every merge to `master` deploys, so build a Dependabot PR locally (`npm ci`, `npm
-run build`, `npx wrangler deploy --dry-run`) before merging it. `.github/CODEOWNERS` assigns every
-file to `@musashinm`, which is how Dependabot PRs request a review: `dependabot.yml` dropped its
+file, because Dependabot puts a dependency in the first group it matches. Nothing automerges,
+because every merge to `master` deploys. The `build` job proves that a PR builds, but nothing in CI
+opens the page, so run a PR that bumps Vue, Vite or Tailwind locally before merging it.
+`.github/CODEOWNERS` assigns every file to `@musashinm`, which is how PRs from Dependabot and
+contributors request a review: `dependabot.yml` dropped its
 `reviewers` option. The ruleset must not require code owner review, or the owner couldn't merge
 their own PRs. `package.json` pins `packageManager`
 to npm 11, because Dependabot otherwise writes the lockfile with npm 12, which rejects the
@@ -199,14 +198,16 @@ because its latest release still asks for `^10.2.2` and every 10.x is affected b
 GHSA-g3hv-75wg-m249. Drop the override once `npm view @typescript-eslint/typescript-estree
 dependencies.minimatch` shows `^11`.
 
-Cloudflare Workers Builds, connected to the GitHub repo `musashinm/munchkin`, builds and deploys on every push to `master`. `.node-version` pins the Node major for those builds, because without it they use Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs. Whether pushes
-to other branches get preview builds is a separate Workers Builds setting in the Cloudflare
-dashboard (branch control, "Enable Preview Builds"), and it should stay off. The custom domain
-(`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in `wrangler.jsonc`, with
-`workers_dev: false` so no `*.workers.dev` fallback is exposed.
+Cloudflare Workers Builds, connected to this GitHub repo, builds and deploys on every push to
+`master`. `.node-version` pins the Node major for those builds, because without it they use
+Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as
+the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Version URLs.
+Whether pushes to other branches get preview builds is a separate Workers Builds setting in the
+Cloudflare dashboard (the Worker's Settings, in the build section), and it should stay off. The
+custom domain (`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in
+`wrangler.jsonc`, with `workers_dev: false` so no `*.workers.dev` fallback is exposed.
 
-The zone also has dashboard routes `kleberkihara.com.br/*` and `*.kleberkihara.com.br/*` pointing
-at the portfolio Worker. After the first deploy the wildcard route caught this hostname ahead of
-the Custom Domain, so the site served the portfolio. The fix is a dashboard zone route,
-`munchkin.kleberkihara.com.br/*` with Worker set to None. It lives in the dashboard, not in
-`wrangler.jsonc`. Keep it: removing it puts the portfolio back on this hostname.
+One piece of the production setup isn't in `wrangler.jsonc`: a zone route in the Cloudflare dashboard
+for `munchkin.kleberkihara.com.br/*`, with Worker set to None. Only the maintainer can change it.
+Keep it: without it, another Worker's wildcard route catches this hostname ahead of the Custom Domain
+and the site serves the wrong project.
