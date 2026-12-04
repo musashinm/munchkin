@@ -64,3 +64,24 @@ jobs:
       - run: npm --version
       - run: npm ci
       - run: npm test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      # Node can bundle a different npm major than package.json names, so install that one.
+      - run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: npm --version
+      - run: npm ci
+      # Same build command as Workers Builds, which deploys every push to master.
+      - run: npm run build
+      # Checks wrangler.jsonc and the built assets. Needs no Cloudflare credentials.
+      - run: npx wrangler deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: "false"

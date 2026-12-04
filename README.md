@@ -37,7 +37,8 @@ docker compose up
 ## Deploy
 
 Cloudflare Workers Builds builds and deploys on every push to `master`. There's no manual deploy
-step and no deploy job in CI (GitHub Actions), which only runs lint, type-check and the unit tests.
+step and no deploy job in CI (GitHub Actions), which only runs lint, type-check, the unit tests and a
+test build.
 Preview URLs are off in `wrangler.jsonc`; preview builds for other branches are a separate
 dashboard setting and stay off.
 

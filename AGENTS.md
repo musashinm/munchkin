@@ -13,7 +13,7 @@ Vitest (`npm test`) covers the pure game logic in `src/game/` only. There are no
 
 `npm run lint` runs oxlint then ESLint, both with `--fix`, so it mutates files. `npm run ci:lint`
 (`oxlint . && eslint .`) is the non-mutating check, and it's what `.github/workflows/ci.yml` runs, alongside
-`type-check` and `test`. Use `ci:lint` to check without touching files, `lint` to fix what it
+`type-check`, `test` and `build`. Use `ci:lint` to check without touching files, `lint` to fix what it
 finds.
 
 ## Game rules
@@ -160,22 +160,25 @@ loads for this hostname.
 
 ## Git workflow and CI/CD
 
-`master` is protected by a repository ruleset. Work happens on a feature branch, squash-merged
-through a PR that requires the `lint`, `type-check` and `test` checks to pass.
+`master` is protected by a repository ruleset. Work happens on a feature branch, or on a fork for
+outside contributors, and is squash-merged through a PR that requires the `lint`, `type-check`,
+`test` and `build` checks to pass.
 
 `.github/workflows/ci.yml` (GitHub Actions) covers verification only: jobs `lint`
-(`npm run ci:lint`), `type-check` and `test`, on `ubuntu-latest` with the Node version from
-`.node-version`. It never builds or deploys.
+(`npm run ci:lint`), `type-check`, `test` and `build`, on `ubuntu-latest` with the Node version from
+`.node-version`. The `build` job runs `npm run build` and then `npx wrangler deploy --dry-run`, which
+needs no Cloudflare credentials. CI never deploys.
 
 Dependency updates come from Dependabot (`.github/dependabot.yml`), weekly on Mondays at 09:00 São
 Paulo time, for npm, the `Dockerfile` image and the actions in the CI workflow, and a version update
 waits until the release is 7 days old. Security updates skip that cooldown. Minor and patch updates
 are grouped per ecosystem. The vitest, vue, oxlint, tailwind and typescript-eslint families each get
 their own group, majors included, and those groups have to stay above the catch-all group in the
-file, because Dependabot puts a dependency in the first group it matches. Nothing automerges: CI
-doesn't build, and every merge to `master` deploys, so build a Dependabot PR locally (`npm ci`, `npm
-run build`, `npx wrangler deploy --dry-run`) before merging it. `.github/CODEOWNERS` assigns every
-file to `@musashinm`, which is how Dependabot PRs request a review: `dependabot.yml` dropped its
+file, because Dependabot puts a dependency in the first group it matches. Nothing automerges,
+because every merge to `master` deploys. The `build` job proves that a PR builds, but nothing in CI
+opens the page, so run a PR that bumps Vue, Vite or Tailwind locally before merging it.
+`.github/CODEOWNERS` assigns every file to `@musashinm`, which is how PRs from Dependabot and
+contributors request a review: `dependabot.yml` dropped its
 `reviewers` option. The ruleset must not require code owner review, or the owner couldn't merge
 their own PRs. `package.json` pins `packageManager`
 to npm 11, because Dependabot otherwise writes the lockfile with npm 12, which rejects the
