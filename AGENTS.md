@@ -146,10 +146,11 @@ assets-only Worker with no `main` script, so ordinary asset requests and 404-pag
 served without running any Worker code, meaning Workers Logs and Traces stay empty for normal site
 traffic. That is expected.
 
-Traffic numbers come from Cloudflare Web Analytics, which the zone sets up automatically. The edge
-injects the `cloudflareinsights.com/beacon.min.js` script into HTML served to a request that sends
-`Accept: text/html`. Plain `curl` doesn't get it. No Worker code is involved; the only repo file that
-matters is `public/_headers`, whose CSP has to allow the beacon (see Security headers).
+Traffic numbers come from the zone's Cloudflare Web Analytics site, which has automatic setup on and
+covers this hostname too. The edge injects the `cloudflareinsights.com/beacon.min.js` script into
+HTML served to a request that sends `Accept: text/html`. Plain `curl` doesn't get it. No Worker code
+is involved; the only repo file that matters is `public/_headers`, whose CSP has to allow the beacon
+(see Security headers).
 
 ## Git workflow and CI/CD
 
@@ -200,9 +201,9 @@ Cloudflare Workers Builds, connected to this GitHub repo, builds and deploys on 
 Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as
 the image in `Dockerfile`. `preview_urls: false` in `wrangler.jsonc` only turns off Preview URLs.
 Whether pushes to other branches get preview builds is a separate Workers Builds setting in the
-Cloudflare dashboard, and it should stay off. The custom domain (`munchkin.kleberkihara.com.br`) is
-set via `routes[].custom_domain` in `wrangler.jsonc`, with `workers_dev: false` so no
-`*.workers.dev` fallback is exposed.
+Cloudflare dashboard (the Worker's Settings, in the build section), and it should stay off. The
+custom domain (`munchkin.kleberkihara.com.br`) is set via `routes[].custom_domain` in
+`wrangler.jsonc`, with `workers_dev: false` so no `*.workers.dev` fallback is exposed.
 
 One piece of the production setup isn't in `wrangler.jsonc`: a zone route in the Cloudflare dashboard
 for `munchkin.kleberkihara.com.br/*`, with Worker set to None. Only the maintainer can change it.
