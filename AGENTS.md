@@ -158,7 +158,11 @@ is involved; the only repo file that matters is `public/_headers`, whose CSP has
 
 `master` is protected by a repository ruleset. Work happens on a feature branch, or on a fork for
 outside contributors, and is squash-merged through a PR that requires the `lint`, `type-check`,
-`test` and `build` checks to pass.
+`test` and `build` checks to pass and one approval from a code owner. A new push dismisses earlier
+approvals. The repository admin role is on the ruleset's bypass list in "always" mode, the same setup
+as `vital-courier-site`, because GitHub doesn't count an author's approval of their own PR and the
+owner is the only collaborator. That bypass also skips the required checks and allows direct pushes
+to `master`, so don't use it to merge a red PR.
 
 `.github/workflows/ci.yml` (GitHub Actions) covers verification only: jobs `lint`
 (`npm run ci:lint`), `type-check`, `test` and `build`, on `ubuntu-latest` with the Node version from
@@ -175,8 +179,8 @@ because every merge to `master` deploys. The `build` job proves that a PR builds
 opens the page, so run a PR that bumps Vue, Vite or Tailwind locally before merging it.
 `.github/CODEOWNERS` assigns every file to `@musashinm`, which is how PRs from Dependabot and
 contributors request a review: `dependabot.yml` dropped its
-`reviewers` option. The ruleset must not require code owner review, or the owner couldn't merge
-their own PRs. `package.json` pins `packageManager`
+`reviewers` option. Removing the admin bypass would lock the owner out of their own PRs while they
+are the only collaborator. `package.json` pins `packageManager`
 to npm 11, because Dependabot otherwise writes the lockfile with npm 12, which rejects the
 `@tailwindcss/oxide-wasm32-wasi` tarball with `EALLOWREMOTE`. Dependabot has no lock-file
 maintenance, so transitive dependencies only move when a direct one does or a security update lands;
