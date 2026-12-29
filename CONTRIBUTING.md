@@ -1,7 +1,8 @@
 # Contributing
 
-Bug reports and pull requests are welcome. For anything bigger than a small fix, open an issue
-first, so we can agree on the change before you write it.
+Bug reports, feature requests and pull requests are welcome. For anything bigger than a small fix,
+open an issue first, so we can agree on the change before you write it. By taking part, you agree to
+follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Setup
 
