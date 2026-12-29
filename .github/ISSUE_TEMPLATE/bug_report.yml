@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in the tracker doesn't work the way it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add two players
+        2. Raise the first one to level 10
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      description: The player list has a different layout on phones and on wider screens.
+      options:
+        - Phone
+        - Tablet
+        - Computer
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Safari on iOS 27
+    validations:
+      required: true
+  - type: textarea
+    id: saved-game
+    attributes:
+      label: Saved game
+      description: Only if a saved game loads wrong. Paste the `munchkin:v1` value from your browser's localStorage. Issues are public and it includes the player names, so change them first if you need to.
+      render: json
