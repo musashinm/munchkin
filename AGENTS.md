@@ -211,6 +211,12 @@ because its latest release still asks for `^10.2.2` and every 10.x is affected b
 GHSA-g3hv-75wg-m249. Drop the override once `npm view @typescript-eslint/typescript-estree
 dependencies.minimatch` shows `^11`.
 
+It also overrides `ws` to `^8.23.4` for `miniflare` only, because `miniflare`, pulled in by Wrangler,
+pins 8.23.1, which has two high-severity advisories (GHSA-25qv-j4h4-x525 and GHSA-w7p6-25gg-jppr).
+The override can't reach the copies of `ws` bundled inside Wrangler and `playwright-core`; only their
+own releases can update those, and `npm audit` doesn't see them. Drop the override once Wrangler is
+bumped to a release whose `miniflare` asks for `ws` 8.23.4 or later.
+
 Cloudflare Workers Builds, connected to this GitHub repo, builds and deploys on every push to
 `master`. `.node-version` pins the Node major for those builds, because without it they use
 Cloudflare's default (Node 24 on 2026-11-02). CI reads the same file. Keep it on the same major as
