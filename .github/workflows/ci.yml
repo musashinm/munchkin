@@ -51,6 +51,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,6 +65,9 @@ jobs:
       - run: npm --version
       - run: npm ci
       - run: npm test
+      # Only the headless shell, which is all the browser tests use.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser
 
   build:
     runs-on: ubuntu-latest

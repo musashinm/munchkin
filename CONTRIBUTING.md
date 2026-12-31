@@ -21,12 +21,21 @@ There's also an optional Docker setup: `docker compose up`.
 
 ## Before you open a PR
 
+The browser tests need Chromium's headless shell. Install it once, and again after a Playwright bump:
+
+```sh
+npx playwright install --only-shell chromium
+```
+
+On Linux, add `--with-deps` to get the system libraries it needs too, as CI does.
+
 Run the same checks CI runs:
 
 ```sh
 npm run ci:lint
 npm run type-check
 npm test
+npm run test:browser
 npm run build
 npx wrangler deploy --dry-run
 ```
@@ -49,8 +58,9 @@ run. PRs are squash-merged, and every merge deploys to the live site.
 - The player list has two layouts, `PlayerRow.vue` for phones and `PlayerCard.vue` from `sm` up. A
   change to what a player shows goes in both.
 - The 404 page is outside the Vue build, so a theme change has to be repeated in `public/404.css`.
-- A change to the game logic in `src/game/` needs a test. There are no component tests, so check UI
-  changes in the browser at both widths.
+- A change to the game logic in `src/game/` needs a unit test, and a change to a main flow needs a
+  browser test in `src/__tests__/app.browser.ts`. The browser tests don't check how things look, so
+  check UI changes in the browser at both widths.
 - Don't add official Munchkin logos, artwork or card text.
 
 Contributions are released under the [MIT license](LICENSE).

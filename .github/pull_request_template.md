@@ -13,7 +13,7 @@
 <!--
 Run the checks CI runs before you open the PR:
 https://github.com/musashinm/munchkin/blob/master/CONTRIBUTING.md#before-you-open-a-pr
-CI never opens the page, so say here what you checked in the browser.
+CI only runs the main flows, so say here what you checked in the browser.
 -->
 
 ## Checklist
@@ -22,7 +22,8 @@ CI never opens the page, so say here what you checked in the browser.
 
 - [ ] I checked UI changes in the browser at phone and desktop width.
 - [ ] A change to what a player shows is in both `PlayerRow.vue` and `PlayerCard.vue`.
-- [ ] A change to the game logic in `src/game/` has a test.
+- [ ] A change to the game logic in `src/game/` has a unit test.
+- [ ] A change to a main flow has a browser test.
 - [ ] A theme change is repeated wherever the 404 page uses it (`public/404.css`, `public/404.html`).
 - [ ] For a new external origin, inline script or inline style, or any edit to `public/_headers`, I ran `npm run build && npx wrangler dev` and saw no CSP errors in the browser console.
 - [ ] A new runtime dependency has its notice in `public/third-party-notices.txt`.

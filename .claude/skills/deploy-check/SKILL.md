@@ -16,10 +16,10 @@ Pre-push checklist for this repo, plus the three checks that can only run after 
 2. Working tree clean (`git status`), no stray uncommitted files.
 3. `npm run ci:lint` passes (`oxlint . && eslint .`). This is the non-mutating check, the same one the `lint` job in `.github/workflows/ci.yml` runs. Do not use `npm run lint` here: it runs oxlint and eslint with `--fix` and rewrites files.
 4. `npm run type-check` passes (`vue-tsc --build`).
-5. `npm test` passes (`vitest run`). It covers the pure game logic in `src/game/` only; there are no component tests. Same check as the `test` job in `.github/workflows/ci.yml`.
+5. `npm test` passes (`vitest run --project unit`, the pure game logic in `src/game/`), and so does `npm run test:browser` (`vitest run --project browser`, the main flows in headless Chromium). On a fresh host, and after a Playwright bump, run `npx playwright install --only-shell chromium` first, adding `--with-deps` on Linux for the system libraries. Same checks as the `test` job in `.github/workflows/ci.yml`.
 6. `npm run build`, then `npx wrangler deploy --dry-run`. This is an assets-only Worker with no `main` script and no `@cloudflare/vite-plugin`, so the dry-run reads `wrangler.jsonc` directly and takes its assets from `./dist`. Build first so `dist` exists and is current. The `build` job in CI runs the same two commands.
 
-Every command above except the git ones can also run in the optional dev container, by prefixing `docker compose run --rm web`, for example `docker compose run --rm web npm run ci:lint`. Git commands stay on the host: the image has no `git`.
+Every command above except the git and browser-test ones can also run in the optional dev container, by prefixing `docker compose run --rm web`, for example `docker compose run --rm web npm run ci:lint`. Git and browser-test commands stay on the host: the image has no `git` and no browser.
 
 ## After the deploy
 
