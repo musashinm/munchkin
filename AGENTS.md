@@ -8,7 +8,15 @@ script, no `@cloudflare/vite-plugin`. Vite 8 builds to `./dist`; Wrangler 4 serv
 Router, no Pinia, a deliberate choice for a single-page, single-sitting tool with no routes and no
 server state. Node 26 (`engines`: `^22.18.0 || >=24.12.0`).
 
-Vitest (`npm test`) covers the pure game logic in `src/game/` only. There are no component tests.
+Vitest has two projects, both in `vitest.config.ts`. `npm test` runs `unit`, the pure game logic in
+`src/game/`, in Node. `npm run test:browser` runs `browser`, the app's main flows in headless Chromium
+(`src/__tests__/app.browser.ts`). Before the first run, and again after a Playwright bump, install the
+browser with `npx playwright install --only-shell chromium`, adding `--with-deps` on Linux for its
+system libraries. There are no tests per component. Each browser test loads the real `src/main.ts` in
+an iframe, because `useGame()` keeps its state at module level and only a new document starts with a
+fresh store. A new runtime dependency goes in the browser project's `optimizeDeps.include`, or a cold
+run (always the case in CI) can reload the page mid-test and hang.
+
 `tsconfig.vitest.json` makes `npm run type-check` type-check the test files too.
 
 `npm run lint` runs oxlint then ESLint, both with `--fix`, so it mutates files. `npm run ci:lint`
@@ -122,7 +130,7 @@ Optional and additive. The native path, `npm install && npm run dev`, stays the 
 doesn't depend on Docker. `docker compose up` builds the dev image and
 starts it; run one-off commands with `docker compose run --rm web <command>`, e.g.
 `docker compose run --rm web npm run ci:lint`. Git commands stay on the host: the image has no
-`git`.
+`git`. The browser tests stay on the host too: the image has no browser.
 
 Both published ports are bound to `127.0.0.1`, so other machines on the network can't reach the dev
 server. Nothing listens on 8787 by default: `wrangler dev` listens on the container's own loopback
@@ -166,8 +174,9 @@ to `master`, so don't use it to merge a red PR.
 
 `.github/workflows/ci.yml` (GitHub Actions) covers verification only: jobs `lint`
 (`npm run ci:lint`), `type-check`, `test` and `build`, on `ubuntu-latest` with the Node version from
-`.node-version`. The `build` job runs `npm run build` and then `npx wrangler deploy --dry-run`, which
-needs no Cloudflare credentials. CI never deploys.
+`.node-version`. The `test` job runs `npm test`, installs Chromium and runs `npm run test:browser`.
+The `build` job runs `npm run build` and then `npx wrangler deploy --dry-run`, which needs no
+Cloudflare credentials. CI never deploys.
 
 Dependency updates come from Dependabot (`.github/dependabot.yml`), weekly on Mondays at 09:00 São
 Paulo time, for npm, the `Dockerfile` image and the actions in the CI workflow, and a version update
@@ -175,8 +184,8 @@ waits until the release is 7 days old. Security updates skip that cooldown. Mino
 are grouped per ecosystem. The vitest, vue, oxlint, tailwind and typescript-eslint families each get
 their own group, majors included, and those groups have to stay above the catch-all group in the
 file, because Dependabot puts a dependency in the first group it matches. Nothing automerges,
-because every merge to `master` deploys. The `build` job proves that a PR builds, but nothing in CI
-opens the page, so run a PR that bumps Vue, Vite or Tailwind locally before merging it.
+because every merge to `master` deploys. The browser tests run the dev modules, not the built `dist`,
+so run a PR that bumps Vue, Vite or Tailwind locally before merging it.
 `.github/CODEOWNERS` assigns every file to `@musashinm`, which is how PRs from Dependabot and
 contributors request a review: `dependabot.yml` dropped its
 `reviewers` option. Removing the admin bypass would lock the owner out of their own PRs while they

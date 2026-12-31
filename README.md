@@ -33,6 +33,8 @@ docker compose up
 - `npm run preview`: preview the built `./dist` locally.
 - `npm run type-check`: `vue-tsc --build`.
 - `npm test`: run the Vitest unit tests for the game logic once.
+- `npm run test:browser`: run the browser tests for the main flows once. They need Chromium, see
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 - `npm run lint`: oxlint then ESLint, both with `--fix`. Mutates files.
 - `npm run ci:lint`: oxlint then ESLint, no `--fix`. The non-mutating check; this is what CI runs.
 - `npm run format`: `prettier --write` on `src/`.
@@ -41,7 +43,7 @@ docker compose up
 
 Cloudflare Workers Builds builds and deploys this repo on every push to `master`. There's no manual
 deploy step here and no deploy job in CI (GitHub Actions), which only runs lint, type-check, the
-unit tests and a test build.
+unit tests, the browser tests and a test build.
 `preview_urls` is false in `wrangler.jsonc`, which turns off Version URLs; preview builds for other
 branches are a separate dashboard setting and stay off.
 
