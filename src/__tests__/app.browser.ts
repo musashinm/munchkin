@@ -151,7 +151,10 @@ it('resets the players on a rematch and clears them on a confirmed new game', as
 })
 
 it('clears the players on a new game from the win dialog', async () => {
-  storeGame([{ id: 'ana', name: 'Ana', level: 10 }])
+  storeGame([
+    { id: 'ana', name: 'Ana', level: 10 },
+    { id: 'bob', name: 'Bob' },
+  ])
   const app = openApp()
   await app
     .getByRole('dialog', { name: 'Ana wins!' })
